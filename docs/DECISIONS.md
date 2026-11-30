@@ -98,3 +98,10 @@ La wallet es opcional y cada usuario tiene como mucho una (`uq_wallets_user`).
   Nunca firma de nuevo, así que no puede duplicar un despliegue ni una transferencia.
 - Sirve para todas las operaciones en la blockchain: despliegues, recargas de ETH y liquidaciones.
 - Se hace en dos fases: primero los eventos y el hash calculado antes de enviar (con el ejecutor único); después el proceso de recuperación.
+
+## 11. Frontend
+
+El frontend es una SPA hecha con Vite, en `frontend/`.
+
+- Se sirve en `http://localhost:5173`, que es la URL registrada en el client `inbest-frontend` de Keycloak.
+- El login usa Authorization Code con PKCE contra `inbest-frontend`. El backend solo valida el access token que llega en `Authorization: Bearer`.
