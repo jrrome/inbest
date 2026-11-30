@@ -6,11 +6,12 @@ import org.springframework.context.annotation.Configuration;
 import org.web3j.crypto.Credentials;
 import org.web3j.protocol.Web3j;
 import org.web3j.protocol.http.HttpService;
-import org.web3j.tx.RawTransactionManager;
+import org.web3j.tx.ReadonlyTransactionManager;
 import org.web3j.tx.TransactionManager;
 import org.web3j.tx.gas.ContractGasProvider;
 import org.web3j.tx.gas.DefaultGasProvider;
 import org.web3j.tx.response.PollingTransactionReceiptProcessor;
+import org.web3j.tx.response.TransactionReceiptProcessor;
 
 // Configuration le dice a Spring que aquí se define como se crean algunos Beans
 // para que él posteriormente los pueda crear e inyectar a las clases que los pidan
@@ -28,23 +29,23 @@ public class BlockchainConfig {
         return Credentials.create(adminPrivateKey);
     }
 
-    // no puede llamarse transactionManager: ese nombre ya lo usa jpa para las transacciones de la bd
+    // Solo para lecturas (eth_call). Las escrituras van por BlockchainExecutor, que gestiona el nonce
     @Bean
-    TransactionManager web3jTransactionManager(
+    TransactionManager readonlyTransactionManager(Web3j web3j, Credentials adminCredentials) {
+        return new ReadonlyTransactionManager(web3j, adminCredentials.getAddress());
+    }
+
+    @Bean
+    TransactionReceiptProcessor transactionReceiptProcessor(
             Web3j web3j,
-            Credentials adminCredentials,
-            @Value("${inbest.blockchain.chain-id}") long chainId)
+            @Value("${inbest.blockchain.receipt-poll-interval-ms}") long pollIntervalMs,
+            @Value("${inbest.blockchain.receipt-poll-attempts}") int pollAttempts)
     {
-        return new RawTransactionManager(
-                web3j,
-                adminCredentials,
-                chainId,
-                new PollingTransactionReceiptProcessor(web3j, 500, 20));
+        return new PollingTransactionReceiptProcessor(web3j, pollIntervalMs, pollAttempts);
     }
 
     @Bean
     ContractGasProvider contractGasProvider() {
         return new DefaultGasProvider();
     }
-
 }

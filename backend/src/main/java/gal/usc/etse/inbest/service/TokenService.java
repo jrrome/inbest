@@ -1,5 +1,7 @@
 package gal.usc.etse.inbest.service;
 
+import gal.usc.etse.inbest.blockchain.BlockchainExecutor;
+import gal.usc.etse.inbest.blockchain.TokenTransactions;
 import gal.usc.etse.inbest.blockchain.contract.SimulatedToken;
 import gal.usc.etse.inbest.exception.BlockchainException;
 import gal.usc.etse.inbest.exception.BlockchainPersistenceInconsistencyException;
@@ -36,27 +38,35 @@ public class TokenService {
 
     private final TokenRepository tokenRepository;
     private final Web3j web3j;
-    private final TransactionManager txManager;
+    private final BlockchainExecutor blockchainExecutor;
+    private final TransactionManager readonlyTxManager;
     private final ContractGasProvider contractGasProvider;
     private final Credentials adminCredentials;
     private final long chainId;
+    private final BigInteger deployGasLimit;
     private final EventService eventService;
     private final TransactionTemplate transactionTemplate;
 
     public TokenService(
             TokenRepository tokenRepository,
             Web3j web3j,
-            TransactionManager transactionManager,
+            BlockchainExecutor blockchainExecutor,
+            TransactionManager readonlyTransactionManager,
             ContractGasProvider contractGasProvider,
             Credentials adminCredentials,
-            @Value("${inbest.blockchain.chain-id}") long chainId, EventService eventService, TransactionTemplate transactionTemplate)
+            @Value("${inbest.blockchain.chain-id}") long chainId,
+            @Value("${inbest.blockchain.deploy-gas-limit}") BigInteger deployGasLimit,
+            EventService eventService,
+            TransactionTemplate transactionTemplate)
     {
         this.tokenRepository = tokenRepository;
         this.web3j = web3j;
-        this.txManager = transactionManager;
+        this.blockchainExecutor = blockchainExecutor;
+        this.readonlyTxManager = readonlyTransactionManager;
         this.contractGasProvider = contractGasProvider;
         this.adminCredentials = adminCredentials;
         this.chainId = chainId;
+        this.deployGasLimit = deployGasLimit;
         this.eventService = eventService;
         this.transactionTemplate = transactionTemplate;
     }
@@ -78,32 +88,23 @@ public class TokenService {
         log.info("User {} is deploying token {} ({})", user.getId(), name, symbol);
         // La emisión llega en tokens y el contrato la recibe en unidades mínimas
         BigInteger initialSupplyUnits = initialSupply.movePointRight(TOKEN_DECIMALS).toBigIntegerExact();
-        SimulatedToken simulatedToken;
-        short decimals;
-        String txHash;
+        TransactionReceipt receipt;
         try {
             // La emisión inicial va a la wallet del sistema, que usa la cuenta admin
-            simulatedToken = SimulatedToken.deploy(
-                    web3j,
-                    txManager,
-                    contractGasProvider,
-                    name,
-                    symbol,
-                    adminCredentials.getAddress(),
-                    adminCredentials.getAddress(),
-                    initialSupplyUnits
-            ).send();
-        } catch (Exception e) {
+            String admin = adminCredentials.getAddress();
+            receipt = blockchainExecutor.sendAndWait(adminCredentials, TokenTransactions.deploy(
+                    name, symbol, admin, admin, initialSupplyUnits, deployGasLimit));
+        } catch (BlockchainException e) {
             log.error("Error deploying the token {} ({})", name, symbol);
             throw new BlockchainException("Error deploying the token " + symbol, e);
         }
+        String address = receipt.getContractAddress().toLowerCase(Locale.ROOT);
+        String txHash = receipt.getTransactionHash().toLowerCase(Locale.ROOT);
+
+        short decimals;
         try {
-            decimals = simulatedToken.decimals().send().shortValueExact();
-            TransactionReceipt receipt = simulatedToken.getTransactionReceipt().orElse(null);
-            if (receipt == null || receipt.getTransactionHash() == null) {
-                throw new IllegalStateException("Deploy Receipt not available");
-            }
-            txHash = receipt.getTransactionHash().toLowerCase(Locale.ROOT);
+            decimals = SimulatedToken.load(address, web3j, readonlyTxManager, contractGasProvider)
+                    .decimals().send().shortValueExact();
         } catch (Exception e) {
             log.error("Error getting token {} details", symbol);
             throw new BlockchainException("Error getting token " + symbol + " details", e);
@@ -111,7 +112,6 @@ public class TokenService {
         // TODO: evento token creado en la blockchain
         log.info("Token {} ({}) successfully deployed in blockchain", name, symbol);
 
-        String address = simulatedToken.getContractAddress().toLowerCase(Locale.ROOT);
         Token createdToken = new Token(chainId, address, name, symbol);
         createdToken.setDecimals(decimals);
         createdToken.setDescription(description);
