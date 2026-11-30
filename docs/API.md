@@ -1,74 +1,69 @@
-# Endpoints 
+# Endpoints
 
 ## Autenticación
 
-El inicio de sesión utiliza un token de un solo uso enviado al buzón local de
-Mailpit. 
+El backend es un resource server: no tiene login propio. El frontend obtiene un
+access token de Keycloak (client `inbest-frontend`, Authorization Code con PKCE) y
+lo envía en cada petición:
 
-- `GET /login`: solicitar el enlace de acceso.
-- `POST /ott/generate`: generar el token para un `username` existente.
-- `GET /login/ott`: formulario de confirmación del token.
-- `POST /login/ott`: consumir el `token` e iniciar sesión.
-- `GET /api/csrf`: obtener un token CSRF para el cliente.
-- `GET /api/me`: consultar los datos privados del usuario autenticado.
-- `POST /logout`: cerrar sesión.
+```
+Authorization: Bearer <access_token>
+```
 
-La consulta pública de usuarios permanece accesible sin sesión. Las demás rutas
-de la API requieren autenticación. Los endpoints enumerados a continuación
-incluyen tanto los implementados como las propuestas pendientes.
+El usuario local se crea la primera vez que llega un token suyo. Los detalles
+están en [KEYCLOAK.md](KEYCLOAK.md) y las convenciones de rutas en la decisión 9 de
+[DECISIONS.md](DECISIONS.md).
 
-### `GET /api/users/{id}`
-Consultar la información pública de un usuario
+Las listas devuelven un `Page` de Spring (`content`, `totalElements`, `totalPages`,
+`number`, `size`...) y aceptan `?page=`, `?size=` y `?sort=`. Por defecto, 20
+elementos del más reciente al más antiguo.
 
-### `GET /api/users/{id}`
-Consultar la información pública de un usuario
+## Implementados
 
-Por el momento solo se devuelve el nombre de 
-usuario como información pública, pero otros
-detalles como direcciones de sus wallets,
-patrimonio estimado, etc. (información que
-hay que extraer de otras tablas) también
-se podrían añadir.
+### Usuario
 
-### `GET /api/users/{id}/orders`
-Ver las órdenes de un usuario.
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/me` | Perfil del usuario autenticado |
+| `GET` | `/api/users/{id}` | Perfil de un usuario. Público, pendiente de restringir |
 
-Con esto surge una duda: si solo cada usuario
-puede ver sus propias órdenes (habría que
-implementar RLS o algo así) o si existe opción
-de que un usuario tenga sus órdenes en
-público/privado (habría que añadir lógica
-adicional para permitirlo).
+### Efectivo
 
-### `POST /api/users`
-Crear un nuevo usuario
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/me/cash` | Cuenta de efectivo y saldo |
+| `POST` | `/api/me/cash/deposits` | Ingresar euros. Cuerpo: `{ "amount": 100.00 }`, máximo 100.000 |
+| `GET` | `/api/me/cash/transactions` | Movimientos de la cuenta, paginados |
 
-### `PATCH /api/users`
-Cambiar información de un nuevo usuario
+### Wallet
 
-### `GET /api/me`
-Esta es una elección común de endpoint 
-para consultar la información privada
-del propio usuario
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/me/wallet` | Wallet del usuario. 404 si no tiene |
+| `POST` | `/api/me/wallet` | Crear la wallet. Cuerpo opcional: `{ "name": "..." }`. 409 si ya tiene una |
+| `GET` | `/api/users/{id}/wallet` | Wallet de un usuario. Solo admin |
 
-### `GET /api/assets/{id}`
-Consultar la información de un asset
+### Cartera y operaciones
 
-De assets no creo que sean necesarios más 
-endpoints porque el resto de acciones se 
-pueden realizar dentro del backend.
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/me/positions` | Posiciones del usuario |
+| `GET` | `/api/me/orders` | Órdenes del usuario, paginadas. Filtro opcional `?status=` |
+| `GET` | `/api/me/trades` | Trades en los que el usuario compra o vende, paginados |
 
-### `GET /api/users/{id}/wallets`
-Consultar las carteras que tiene un usuario
+### Tokens
 
-Creo que la forma más lógica de acceder
-a las wallets es mediante el usuario
-que la posea.
+| Método | Ruta | Descripción |
+|---|---|---|
+| `POST` | `/api/tokens` | Desplegar un token. Solo admin |
 
-### `GET /api/users/{id}/wallets/{id}`
-Consultar una cartera específica de un usuario
+## Pendientes
 
-### `POST /api/users/{id}/wallets`
-Crear una wallet para un usuario
-
-### `GET /api/`
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/assets` | Activos con precio de referencia, mejor bid/ask y último trade |
+| `GET` | `/api/assets/{id}` | Un activo |
+| `POST` | `/api/assets` | Crear un activo: token, posición del sistema y órdenes de la plataforma. Solo admin |
+| `POST` | `/api/me/orders` | Crear una orden límite. 409 `WALLET_REQUIRED` sin wallet |
+| `DELETE` | `/api/me/orders/{id}` | Cancelar una orden |
+| `GET` | `/api/tokens/{id}` | Un token |
