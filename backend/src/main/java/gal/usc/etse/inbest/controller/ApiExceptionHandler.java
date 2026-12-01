@@ -1,7 +1,9 @@
 package gal.usc.etse.inbest.controller;
 
 import gal.usc.etse.inbest.exception.BlockchainException;
+import gal.usc.etse.inbest.exception.OrderNotOpenException;
 import gal.usc.etse.inbest.exception.OrderRejectedException;
+import gal.usc.etse.inbest.exception.ResourceNotFoundException;
 import gal.usc.etse.inbest.exception.WalletAlreadyExistsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -31,6 +33,16 @@ public class ApiExceptionHandler {
     @ExceptionHandler(OrderRejectedException.class)
     ProblemDetail handleOrderRejected(OrderRejectedException e) {
         return conflict(e.getReason().name(), e.getMessage());
+    }
+
+    @ExceptionHandler(OrderNotOpenException.class)
+    ProblemDetail handleOrderNotOpen(OrderNotOpenException e) {
+        return conflict("ORDER_NOT_OPEN", e.getMessage());
+    }
+
+    @ExceptionHandler(ResourceNotFoundException.class)
+    ProblemDetail handleResourceNotFound(ResourceNotFoundException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
     }
 
     @ExceptionHandler(PessimisticLockingFailureException.class)

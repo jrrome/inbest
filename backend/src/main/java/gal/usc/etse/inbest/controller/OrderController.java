@@ -14,6 +14,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -58,5 +59,12 @@ public class OrderController {
         Order dto = Order.from(orderService.create(user, request));
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(dto.id()).toUri();
         return ResponseEntity.created(location).body(dto);
+    }
+
+    //No borra la orden: la deja como CANCELLED y la devuelve
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Order> cancelOrder(@PathVariable("id") Long orderId, @AuthenticationPrincipal Jwt jwt) {
+        User user = userService.getOrCreate(jwt);
+        return ResponseEntity.ok(Order.from(orderService.cancel(orderId, user.getId())));
     }
 }

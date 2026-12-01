@@ -15,7 +15,7 @@ public class PositionService {
         this.repository = repository;
     }
 
-    //Posiciones de todas las wallets del usuario
+    //Posiciones de la wallet del usuario
     public List<Position> findByUserId(Long userId) {
         return repository.findByWallet_User_Id(userId);
     }
