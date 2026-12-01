@@ -1,22 +1,36 @@
 package gal.usc.etse.inbest.service;
 
+import gal.usc.etse.inbest.blockchain.DeployedToken;
+import gal.usc.etse.inbest.exception.BlockchainPersistenceInconsistencyException;
+import gal.usc.etse.inbest.exception.TokenSymbolAlreadyExistsException;
+import gal.usc.etse.inbest.model.dto.CreateAssetRequest;
 import gal.usc.etse.inbest.model.entity.Asset;
 import gal.usc.etse.inbest.model.entity.Order;
 import gal.usc.etse.inbest.model.entity.OrderSide;
 import gal.usc.etse.inbest.model.entity.OrderStatus;
+import gal.usc.etse.inbest.model.entity.Position;
+import gal.usc.etse.inbest.model.entity.Token;
 import gal.usc.etse.inbest.model.entity.Trade;
+import gal.usc.etse.inbest.model.entity.User;
+import gal.usc.etse.inbest.model.entity.Wallet;
 import gal.usc.etse.inbest.repository.AssetRepository;
 import gal.usc.etse.inbest.repository.OrderRepository;
+import gal.usc.etse.inbest.repository.PositionRepository;
 import gal.usc.etse.inbest.repository.TradeRepository;
+import gal.usc.etse.inbest.repository.WalletRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
 
+@Slf4j
 @Service
 public class AssetService {
 
@@ -27,11 +41,21 @@ public class AssetService {
     private final AssetRepository repository;
     private final OrderRepository orderRepository;
     private final TradeRepository tradeRepository;
+    private final PositionRepository positionRepository;
+    private final WalletRepository walletRepository;
+    private final TokenService tokenService;
+    private final TransactionTemplate transactionTemplate;
 
-    public AssetService(AssetRepository repository, OrderRepository orderRepository, TradeRepository tradeRepository) {
+    public AssetService(AssetRepository repository, OrderRepository orderRepository, TradeRepository tradeRepository,
+                        PositionRepository positionRepository, WalletRepository walletRepository,
+                        TokenService tokenService, TransactionTemplate transactionTemplate) {
         this.repository = repository;
         this.orderRepository = orderRepository;
         this.tradeRepository = tradeRepository;
+        this.positionRepository = positionRepository;
+        this.walletRepository = walletRepository;
+        this.tokenService = tokenService;
+        this.transactionTemplate = transactionTemplate;
     }
 
     public Page<Asset> findAll(Pageable pageable) {
@@ -40,6 +64,45 @@ public class AssetService {
 
     public Optional<Asset> findById(Long id) {
         return repository.findById(id);
+    }
+
+    //Despliega el token y guarda el activo. El despliegue va fuera de la transacción porque puede tardar segundos,
+    //así que todo lo que se puede comprobar se comprueba antes: un contrato desplegado ya no se puede deshacer
+    public Asset create(User user, CreateAssetRequest request) {
+        if (tokenService.existsBySymbol(request.symbol())) {
+            throw new TokenSymbolAlreadyExistsException(request.symbol());
+        }
+        Wallet systemWallet = walletRepository.findByUser_AuthenticationId(SystemAccountInitializer.AUTHENTICATION_ID)
+                .orElseThrow(() -> new IllegalStateException("System wallet not found"));
+
+        DeployedToken deployedToken = tokenService.deploy(
+                user, request.name(), request.symbol(), request.initialSupply());
+        try {
+            return transactionTemplate.execute(status -> save(user, request, deployedToken, systemWallet));
+        } catch (Exception e) {
+            log.error("Error saving the asset {} ({}) to the database, leaving inconsistent state between blockchain " +
+                    "and database", request.name(), request.symbol());
+            throw new BlockchainPersistenceInconsistencyException("Error saving the asset " + request.symbol() +
+                    " to the database", e);
+        }
+    }
+
+    //Guarda el token, el activo y la posición del sistema. Se llama dentro de una transacción
+    private Asset save(User user, CreateAssetRequest request, DeployedToken deployedToken, Wallet systemWallet) {
+        Token token = tokenService.save(user, deployedToken, request.description());
+        //maxQuoteSize llega en tokens y se guarda en unidades mínimas, como la emisión
+        BigInteger maxQuoteSize = request.maxQuoteSize().movePointRight(deployedToken.decimals()).toBigIntegerExact();
+        Asset asset = repository.save(new Asset(token, request.price(), deployedToken.initialSupply(),
+                request.spread(), request.priceImpact(), maxQuoteSize));
+
+        //Toda la emisión es de la plataforma
+        Position position = new Position(systemWallet, asset);
+        position.setAvailableQuantity(deployedToken.initialSupply());
+        positionRepository.save(position);
+
+        //TODO: bloquear el activo con findWithLockById y llamar a MatchingEngine.requote(asset), que crea las
+        // primeras órdenes de la plataforma, cuando MatchingEngine esté en main
+        return asset;
     }
 
     //Mejor bid: el precio más alto al que alguien quiere comprar ahora mismo

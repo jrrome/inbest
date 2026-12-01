@@ -4,6 +4,7 @@ import gal.usc.etse.inbest.exception.BlockchainException;
 import gal.usc.etse.inbest.exception.OrderNotOpenException;
 import gal.usc.etse.inbest.exception.OrderRejectedException;
 import gal.usc.etse.inbest.exception.ResourceNotFoundException;
+import gal.usc.etse.inbest.exception.TokenSymbolAlreadyExistsException;
 import gal.usc.etse.inbest.exception.WalletAlreadyExistsException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -38,6 +39,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(OrderNotOpenException.class)
     ProblemDetail handleOrderNotOpen(OrderNotOpenException e) {
         return conflict("ORDER_NOT_OPEN", e.getMessage());
+    }
+
+    @ExceptionHandler(TokenSymbolAlreadyExistsException.class)
+    ProblemDetail handleTokenSymbolAlreadyExists(TokenSymbolAlreadyExistsException e) {
+        return conflict("SYMBOL_ALREADY_EXISTS", e.getMessage());
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
