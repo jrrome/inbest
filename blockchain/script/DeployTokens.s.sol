@@ -30,18 +30,9 @@ contract DeployTokens is Script {
             10_000 * 10 ** 18
         );
 
-        SimulatedToken euro = new SimulatedToken(
-            "Simulated Euro",
-            "SEUR",
-            admin,
-            admin,
-            0
-        );
-
         // Finaliza el tramo de recopilación de transacciones
         vm.stopBroadcast();
 
-        console2.log("SEUR:", address(euro));
         console2.log("BSTC:", address(bestcoin));
     }
 }
