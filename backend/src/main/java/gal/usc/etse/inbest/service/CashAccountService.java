@@ -52,6 +52,11 @@ public class CashAccountService {
         return cashTransactionRepository.findByCashAccount_User_Id(userId, pageable);
     }
 
+    //Un movimiento, solo si es de la cuenta del usuario
+    public Optional<CashTransaction> findTransaction(Long transactionId, Long userId) {
+        return cashTransactionRepository.findByIdAndCashAccount_User_Id(transactionId, userId);
+    }
+
 
 
 }

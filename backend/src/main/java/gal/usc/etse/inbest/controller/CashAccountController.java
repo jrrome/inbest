@@ -13,6 +13,7 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -44,8 +45,9 @@ public class CashAccountController {
         User user = userService.getOrCreate(jwt);
         CashTransaction dto = CashTransaction.from(cashAccountService.deposit(user, request.amount()));
 
-        //Obtener la localización
-        var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(dto.id()).toUri();
+        //El ingreso se consulta como un movimiento más, no hay ruta propia de ingresos
+        var location = ServletUriComponentsBuilder.fromCurrentContextPath().path("/api/me/cash/transactions/{id}")
+                .buildAndExpand(dto.id()).toUri();
         return ResponseEntity.created(location).body(dto);
     }
 
@@ -55,6 +57,13 @@ public class CashAccountController {
         User user = userService.getOrCreate(jwt);
         Page<CashTransaction> page = cashAccountService.findTransactions(user.getId(), pageable).map(CashTransaction::from);
         return ResponseEntity.ok(page);
+    }
+
+    @GetMapping("/transactions/{id}")
+    public ResponseEntity<CashTransaction> getTransaction(@PathVariable("id") Long transactionId,
+                                                          @AuthenticationPrincipal Jwt jwt) {
+        User user = userService.getOrCreate(jwt);
+        return ResponseEntity.of(cashAccountService.findTransaction(transactionId, user.getId()).map(CashTransaction::from));
     }
 
 }
