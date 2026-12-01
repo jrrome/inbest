@@ -18,6 +18,11 @@ Las listas devuelven un `Page` de Spring (`content`, `totalElements`, `totalPage
 `number`, `size`...) y aceptan `?page=`, `?size=` y `?sort=`. Por defecto, 20
 elementos del más reciente al más antiguo.
 
+Las cantidades de tokens van en unidades mínimas (con 18 decimales, 1 token = 10^18) y salen como
+cadena, porque no caben en un `number` de JavaScript.
+
+Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distinguir el motivo.
+
 ## Implementados
 
 ### Usuario
@@ -25,7 +30,7 @@ elementos del más reciente al más antiguo.
 | Método | Ruta | Descripción |
 |---|---|---|
 | `GET` | `/api/me` | Perfil del usuario autenticado |
-| `GET` | `/api/users/{id}` | Perfil de un usuario. Público, pendiente de restringir |
+| `GET` | `/api/users/{id}` | Perfil público de un usuario: solo `username` |
 
 ### Efectivo
 
@@ -51,6 +56,7 @@ elementos del más reciente al más antiguo.
 | `GET` | `/api/me/orders` | Órdenes del usuario, paginadas. Filtro opcional `?status=` |
 | `GET` | `/api/me/orders/{id}` | Una orden del usuario |
 | `POST` | `/api/me/orders` | Crear una orden límite y emparejarla (ver abajo) |
+| `DELETE` | `/api/me/orders/{id}` | Cancelar una orden abierta. Devuelve la orden `CANCELLED` |
 | `GET` | `/api/me/trades` | Trades en los que el usuario compra o vende, paginados |
 
 ### Crear una orden
@@ -59,8 +65,7 @@ elementos del más reciente al más antiguo.
 { "assetId": 1, "side": "BUY", "quantity": "100000000000000000000", "price": 10.50 }
 ```
 
-- `quantity` va en unidades mínimas del token (con 18 decimales, 1 token = 10^18). Conviene enviarla como
-  cadena, porque no cabe en un `number` de JavaScript.
+- `quantity` va en unidades mínimas del token, como cadena.
 - `price` va en euros por token entero, con 8 decimales como máximo.
 - La orden se empareja al crearla. La respuesta (201) trae su estado después de los trades: `PENDING`,
   `PARTIALLY_FILLED` o `FILLED`.
@@ -78,18 +83,27 @@ Errores (409, con `code` en el cuerpo):
 
 Si el activo no existe, devuelve 404. Si los datos no son válidos, 400.
 
-### Tokens
+Al cancelar, una orden que ya no está abierta devuelve 409 con `code` `ORDER_NOT_OPEN`, y una que no existe o
+es de otro usuario, 404.
+
+### Activos y tokens
 
 | Método | Ruta | Descripción |
 |---|---|---|
+| `GET` | `/api/assets` | Activos con precio de referencia, mejor bid/ask y último trade, paginados |
+| `GET` | `/api/assets/{id}` | Un activo |
+| `POST` | `/api/assets` | Crear un activo (ver abajo). Solo admin |
+| `GET` | `/api/tokens/{id}` | Un token |
 | `POST` | `/api/tokens` | Desplegar un token. Solo admin |
 
-## Pendientes
+### Crear un activo
 
-| Método | Ruta | Descripción |
-|---|---|---|
-| `GET` | `/api/assets` | Activos con precio de referencia, mejor bid/ask y último trade |
-| `GET` | `/api/assets/{id}` | Un activo |
-| `POST` | `/api/assets` | Crear un activo: token, posición del sistema y órdenes de la plataforma. Solo admin |
-| `DELETE` | `/api/me/orders/{id}` | Cancelar una orden |
-| `GET` | `/api/tokens/{id}` | Un token |
+```json
+{ "name": "Inbest Demo", "symbol": "IND", "description": "...", "initialSupply": 100000, "price": 10.00,
+  "spread": 0.02, "priceImpact": 0.5, "maxQuoteSize": 1000 }
+```
+
+- `initialSupply` y `maxQuoteSize` van en tokens enteros, no en unidades mínimas.
+- `spread` y `priceImpact` son fracciones: 0.02 es un 2 %.
+- Despliega el token, da toda la emisión a la plataforma y coloca sus primeras órdenes de compra y de venta.
+- Si el símbolo ya existe, devuelve 409 con `code` `SYMBOL_ALREADY_EXISTS`.
