@@ -18,11 +18,13 @@ public record Event(
         Map<String, Object> details
 ) {
     public static Event from(gal.usc.etse.inbest.model.entity.Event event) {
+        // null cuando el hecho lo origina el sistema
+        var actor = event.getActorUser();
         return new Event(
                 event.getId(),
                 event.getOccurredAt(),
                 event.getEventType(),
-                event.getActorUser().getId(),
+                actor == null ? null : actor.getId(),
                 event.getEntityType(),
                 event.getEntityId(),
                 event.getTxHash(),
