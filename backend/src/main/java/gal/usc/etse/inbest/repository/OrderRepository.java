@@ -31,6 +31,11 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
 
     Optional<Order> findByIdAndUser_Id(Long id, Long userId);
 
+    //Solo el id del activo: si se cargara la orden antes de bloquear el activo, Hibernate la guardaría
+    //y después del bloqueo seguiría dando esos datos, que pueden ser antiguos
+    @Query("select o.asset.id from Order o where o.id = :orderId and o.user.id = :userId")
+    Optional<Long> findAssetId(@Param("orderId") Long orderId, @Param("userId") Long userId);
+
     // Para detectar si una orden nueva cruzaría con otra abierta del mismo usuario
     boolean existsByUser_IdAndAsset_IdAndSideAndStatusInAndPriceLessThanEqual(
             Long userId, Long assetId, OrderSide side, Collection<OrderStatus> statuses, BigDecimal price);

@@ -1,7 +1,9 @@
 package gal.usc.etse.inbest.service;
 
+import gal.usc.etse.inbest.exception.OrderNotOpenException;
 import gal.usc.etse.inbest.exception.OrderRejectedException;
 import gal.usc.etse.inbest.exception.OrderRejectedException.Reason;
+import gal.usc.etse.inbest.exception.ResourceNotFoundException;
 import gal.usc.etse.inbest.model.dto.CreateOrderRequest;
 import gal.usc.etse.inbest.model.entity.Asset;
 import gal.usc.etse.inbest.model.entity.CashAccount;
@@ -20,14 +22,13 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
-import org.springframework.web.server.ResponseStatusException;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
+import java.util.function.Supplier;
 
 @Slf4j
 @Service
@@ -72,20 +73,41 @@ public class OrderService {
         return repository.findByIdAndUser_Id(id, userId);
     }
 
+    public Order create(User user, CreateOrderRequest request) {
+        return withRetries(() -> place(user, request));
+    }
+
+    //Cancela una orden abierta del usuario y libera lo que le quedaba reservado
+    public Order cancel(Long orderId, Long userId) {
+        return withRetries(() -> {
+            Long assetId = repository.findAssetId(orderId, userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order " + orderId + " not found"));
+            //Con el activo bloqueado nadie más puede ejecutar ni cancelar esta orden a la vez
+            assetRepository.findWithLockById(assetId);
+            Order order = repository.findByIdAndUser_Id(orderId, userId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Order " + orderId + " not found"));
+            if (!order.getStatus().isOpen()) {
+                throw new OrderNotOpenException(orderId);
+            }
+            matchingEngine.cancel(order);
+            return order;
+        });
+    }
+
     /*
-     * Cada orden bloquea su activo y, al emparejar, las cuentas de las contrapartes. Dos órdenes de activos
+     * Cada operación bloquea el activo y, al emparejar, las cuentas de las contrapartes. Dos órdenes de activos
      * distintos pueden bloquear las mismas cuentas en orden inverso; PostgreSQL aborta una de ellas y aquí
      * se repite entera, ya que el rollback deshace todo lo que hizo
      */
-    public Order create(User user, CreateOrderRequest request) {
+    private Order withRetries(Supplier<Order> operation) {
         for (int attempt = 1; ; attempt++) {
             try {
-                return transactionTemplate.execute(status -> place(user, request));
+                return transactionTemplate.execute(status -> operation.get());
             } catch (PessimisticLockingFailureException e) {
                 if (attempt == MAX_ATTEMPTS) {
                     throw e;
                 }
-                log.warn("Lock conflict placing an order for user {}, attempt {}", user.getId(), attempt);
+                log.warn("Lock conflict on an order operation, attempt {}", attempt);
             }
         }
     }
@@ -95,7 +117,7 @@ public class OrderService {
                 .orElseThrow(() -> new OrderRejectedException(Reason.WALLET_REQUIRED,
                         "Create a wallet before placing orders"));
         Asset asset = assetRepository.findWithLockById(request.assetId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Asset not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Asset " + request.assetId() + " not found"));
         if (crossesOwnOrder(user, asset, request.side(), request.price())) {
             throw new OrderRejectedException(Reason.SELF_TRADE, "The order would trade against your own open order");
         }
