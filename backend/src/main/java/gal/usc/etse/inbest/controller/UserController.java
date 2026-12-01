@@ -9,8 +9,6 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-// TODO: Revisar uso de @Valid y posible creación de ExceptionHandler
-
 @RestController
 @RequestMapping("/api/users")
 public class UserController {
