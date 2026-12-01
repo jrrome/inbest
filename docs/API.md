@@ -92,9 +92,33 @@ es de otro usuario, 404.
 |---|---|---|
 | `GET` | `/api/assets` | Activos con precio de referencia, mejor bid/ask y último trade, paginados |
 | `GET` | `/api/assets/{id}` | Un activo |
+| `GET` | `/api/assets/{id}/book` | Libro de órdenes agrupado por precio (ver abajo) |
+| `GET` | `/api/assets/{id}/trades` | Trades del activo, paginados y sin identificar a los usuarios. Ignora `?sort=` |
+| `GET` | `/api/assets/{id}/prices` | Histórico de precios en velas (ver abajo) |
 | `POST` | `/api/assets` | Crear un activo (ver abajo). Solo admin |
 | `GET` | `/api/tokens/{id}` | Un token |
 | `POST` | `/api/tokens` | Desplegar un token. Solo admin |
+
+### Datos de mercado
+
+`GET /api/assets/{id}/book` acepta `?depth=`, los precios que se devuelven de cada lado (de 1 a 100, por defecto 20).
+El mejor precio va primero y `quantity` es lo que queda por ejecutar a ese precio:
+
+```json
+{ "assetId": 1, "bids": [{ "price": 9.90, "quantity": "5000000000000000000" }],
+  "asks": [{ "price": 10.10, "quantity": "1000000000000000000" }] }
+```
+
+`GET /api/assets/{id}/prices` acepta `?interval=` (`MINUTE`, `FIVE_MINUTES`, `HOUR` o `DAY`, por defecto `HOUR`) y
+`?limit=`, los intervalos que se miran hacia atrás (de 1 a 500, por defecto 100). Devuelve una vela por intervalo, de la
+más antigua a la más reciente. Las velas salen de los trades: un intervalo sin trades no aparece.
+
+```json
+[{ "start": "2026-12-01T18:00:00Z", "open": 10.00, "high": 10.20, "low": 9.95, "close": 10.10,
+   "volume": "7000000000000000000" }]
+```
+
+Si el activo no existe, los tres devuelven 404. Si los parámetros no son válidos, 400.
 
 ### Crear un activo
 
