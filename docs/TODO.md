@@ -8,13 +8,9 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 - [ ] Proxy de Vite `/api` → `http://localhost:8080` (el backend no tiene CORS)
 - [ ] Login con Keycloak (Authorization Code + PKCE, client `inbest-frontend`) y `Authorization: Bearer` en las llamadas
 - [ ] Pantallas: perfil, efectivo (saldo, ingresos, movimientos), wallet, cartera (posiciones), mercado y órdenes
-- [ ] `AssetService` y `AssetController` para `GET /api/assets` y `/{id}`. El DTO y las consultas de bid/ask y último trade ya están (cca378c), pero falta el endpoint
 
 ## Backend: camino de la demo
 
-- [ ] Separar el despliegue: `TokenService.deploy` devuelve `DeployedToken` sin tocar la BD
-- [ ] Crear activo: `POST /api/assets` (token, activo, posición del sistema y primeras órdenes con `MatchingEngine.requote`)
-- [ ] Cancelar órdenes: `DELETE /api/me/orders/{id}` con `MatchingEngine.cancel`, bloqueando antes el activo
 - [ ] Liquidación: cola de trades, `transfer` firmado por el vendedor, estado del trade
 - [ ] Recarga de ETH antes de vender, cobrada en euros
 
@@ -25,18 +21,13 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 - [ ] Eventos del despliegue: solicitado, confirmado, fallido (`TokenService`)
 - [ ] Decidir qué otros eventos de negocio se registran
 - [ ] Quitar el comentario "para continuar…" de `TokenService`
-- [ ] `GET /api/tokens/{id}`, ahora comentado en `TokenController`
-- [ ] `GET /api/users/{id}`: solo admin o solo datos públicos
-- [ ] `dto.Event.from` falla si el evento no tiene actor
-- [ ] Revisar `@Valid` y el `ExceptionHandler` en `UserController`
-- [ ] El `Location` de `POST /api/me/cash/deposits` apunta a una ruta que no existe
-- [ ] Quitar SEUR de `DeployTokens.s.sol`
 
 ## Hecho recientemente
 
-- Crear órdenes con emparejamiento, reservas, comisión `FEE`, precio de referencia y recotización de la plataforma
-- Ejecutor único de blockchain: un hilo, nonce propio y hash calculado antes de enviar (5913a82)
-- Lectura de efectivo, ingresos, movimientos, órdenes, trades y posiciones del usuario (Miguel, 24-25 nov)
+- Crear y cancelar órdenes, con emparejamiento, reservas, comisión `FEE` y recotización de la plataforma
+- Activos: listado, detalle y creación con las primeras órdenes de la plataforma; detalle de token (Miguel)
+- `BigInteger` como cadena en el JSON, `Location` de los ingresos, eventos sin actor, errores de validación como `ProblemDetail` y SEUR fuera del script de despliegue (Miguel)
+- Ejecutor único de blockchain: un hilo, nonce propio y hash calculado antes de enviar
 
 ## Por decidir
 
