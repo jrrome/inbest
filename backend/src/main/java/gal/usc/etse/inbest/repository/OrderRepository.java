@@ -66,4 +66,22 @@ public interface OrderRepository extends JpaRepository<Order, Long> {
                                   @Param("price") BigDecimal price,
                                   @Param("userId") Long excludedUserId,
                                   @Param("statuses") Collection<OrderStatus> statuses, Limit limit);
+
+    //Un lado del libro agrupado por precio, con lo que queda por ejecutar en cada uno, del precio más bajo al más alto
+    @Query("""
+            select o.price as price, sum(o.quantity - o.filledQuantity) as quantity from Order o
+            where o.asset.id = :assetId and o.side = :side and o.status in :statuses
+            group by o.price
+            order by o.price asc""")
+    List<PriceLevel> findLevelsFromLowest(@Param("assetId") Long assetId, @Param("side") OrderSide side,
+                                          @Param("statuses") Collection<OrderStatus> statuses, Limit limit);
+
+    //Igual, del precio más alto al más bajo
+    @Query("""
+            select o.price as price, sum(o.quantity - o.filledQuantity) as quantity from Order o
+            where o.asset.id = :assetId and o.side = :side and o.status in :statuses
+            group by o.price
+            order by o.price desc""")
+    List<PriceLevel> findLevelsFromHighest(@Param("assetId") Long assetId, @Param("side") OrderSide side,
+                                           @Param("statuses") Collection<OrderStatus> statuses, Limit limit);
 }

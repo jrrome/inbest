@@ -5,6 +5,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface TradeRepository extends JpaRepository<Trade, Long> {
@@ -14,4 +16,10 @@ public interface TradeRepository extends JpaRepository<Trade, Long> {
 
     //Las dos órdenes de un trade son del mismo activo, así que basta con mirar la de compra
     Optional<Trade> findFirstByBuyOrder_Asset_IdOrderByExecutedAtDesc(Long assetId);
+
+    Page<Trade> findByBuyOrder_Asset_Id(Long assetId, Pageable pageable);
+
+    //Trades del activo desde esa fecha, del más antiguo al más reciente
+    List<Trade> findByBuyOrder_Asset_IdAndExecutedAtGreaterThanEqualOrderByExecutedAtAscIdAsc(
+            Long assetId, OffsetDateTime from);
 }
