@@ -1,6 +1,7 @@
 package gal.usc.etse.inbest.service;
 
 import gal.usc.etse.inbest.blockchain.BlockchainExecutor;
+import gal.usc.etse.inbest.blockchain.DeployedToken;
 import gal.usc.etse.inbest.blockchain.TokenTransactions;
 import gal.usc.etse.inbest.blockchain.contract.SimulatedToken;
 import gal.usc.etse.inbest.exception.BlockchainException;
@@ -29,6 +30,7 @@ import org.web3j.tx.gas.ContractGasProvider;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.util.Locale;
+import java.util.Optional;
 
 @Service
 @Validated
@@ -74,6 +76,14 @@ public class TokenService {
     // para continuar, ahora estabas implementando el logging aquí, queda también una excepción custom,
     // eventual consistency, event log, etc., ver lo de AOP
 
+    public Optional<Token> findById(Long id) {
+        return tokenRepository.findById(id);
+    }
+
+    public boolean existsBySymbol(String symbol) {
+        return tokenRepository.existsByChainIdAndSymbol(chainId, symbol);
+    }
+
     // Esto podría ser una transacción heterogénea. La fuente de verdad es la blockchain, la base de datos debe
     // describir el estado de la blockchain, por lo que sea eventualmente consistente es aceptable (de momento no
     // lo es)
@@ -82,6 +92,27 @@ public class TokenService {
             @NotBlank @Size(max = 100) String name,
             @NotBlank @Size(max = 20) String symbol,
             String description,
+            @NotNull @Positive BigDecimal initialSupply)
+    {
+        DeployedToken deployedToken = deploy(user, name, symbol, initialSupply);
+        try {
+            // Transacción que envuelve el guardado del token creado y el evento
+            return transactionTemplate.execute(status -> save(user, deployedToken, description));
+        } catch (Exception e) {
+            // TODO: evento error creando token
+            // TODO: el objetivo es que el sistema se recupere solo de la inconsistencia, añadir a cola?
+            log.error("Error saving the token {} ({}) to the database, leaving inconsistent state between blockchain " +
+                    "and database", name, symbol);
+            throw new BlockchainPersistenceInconsistencyException("Error saving the token " + symbol +
+                    " to the database", e);
+        }
+    }
+
+    // Despliega el token en la blockchain y emite toda la supply, sin tocar la base de datos
+    public DeployedToken deploy(
+            User user,
+            @NotBlank @Size(max = 100) String name,
+            @NotBlank @Size(max = 20) String symbol,
             @NotNull @Positive BigDecimal initialSupply)
     {
         // TODO: evento preparación creación de token
@@ -112,25 +143,20 @@ public class TokenService {
         // TODO: evento token creado en la blockchain
         log.info("Token {} ({}) successfully deployed in blockchain", name, symbol);
 
-        Token createdToken = new Token(chainId, address, name, symbol);
-        createdToken.setDecimals(decimals);
+        return new DeployedToken(name, symbol, address, decimals, initialSupplyUnits, txHash);
+    }
+
+    // Guarda un token desplegado y su evento. Si quien llama ya tiene una transacción, se une a ella
+    @Transactional
+    public Token save(User user, DeployedToken deployedToken, String description) {
+        log.info("Saving token {} ({}) to the database", deployedToken.name(), deployedToken.symbol());
+        Token createdToken = new Token(chainId, deployedToken.contractAddress(), deployedToken.name(),
+                deployedToken.symbol());
+        createdToken.setDecimals(deployedToken.decimals());
         createdToken.setDescription(description);
 
-        log.info("Saving token {} ({}) to the database", name, symbol);
-        try {
-            // Transacción que envuelve el guardado del token creado y el evento
-            return transactionTemplate.execute(status -> {
-                Token savedToken = tokenRepository.save(createdToken);
-                eventService.logTokenDeployEvent(user, savedToken, txHash);
-                return savedToken;
-            });
-        } catch (Exception e) {
-            // TODO: evento error creando token
-            // TODO: el objetivo es que el sistema se recupere solo de la inconsistencia, añadir a cola?
-            log.error("Error saving the token {} ({}) to the database, leaving inconsistent state between blockchain " +
-                    "and database", name, symbol);
-            throw new BlockchainPersistenceInconsistencyException("Error saving the token " + symbol +
-                    " to the database", e);
-        }
+        Token savedToken = tokenRepository.save(createdToken);
+        eventService.logTokenDeployEvent(user, savedToken, deployedToken.txHash());
+        return savedToken;
     }
 }

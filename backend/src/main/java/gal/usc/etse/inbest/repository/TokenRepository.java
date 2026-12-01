@@ -11,6 +11,7 @@ import java.util.Optional;
 public interface TokenRepository extends JpaRepository<Token, Long> {
     Optional<Token> findByName(String name);
     Optional<Token> findBySymbol(String symbol);
+    boolean existsByChainIdAndSymbol(Long chainId, String symbol);
 
     Page<Token> findAllByChainId(Long chainId, Pageable pageable);
 
