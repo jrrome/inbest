@@ -87,6 +87,11 @@ public class Order {
     @Column(name = "reserved_cash", nullable = false, precision = 20, scale = 8)
     private BigDecimal reservedCash = BigDecimal.ZERO;
 
+    // Si ya se cobró la comisión de compra a la plataforma; solo en las compras
+    @Setter
+    @Column(name = "fee_charged", nullable = false)
+    private boolean feeCharged = false;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
