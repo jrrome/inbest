@@ -44,17 +44,20 @@ public class AssetService {
     private final PositionRepository positionRepository;
     private final WalletRepository walletRepository;
     private final TokenService tokenService;
+    private final MatchingEngine matchingEngine;
     private final TransactionTemplate transactionTemplate;
 
     public AssetService(AssetRepository repository, OrderRepository orderRepository, TradeRepository tradeRepository,
                         PositionRepository positionRepository, WalletRepository walletRepository,
-                        TokenService tokenService, TransactionTemplate transactionTemplate) {
+                        TokenService tokenService, MatchingEngine matchingEngine,
+                        TransactionTemplate transactionTemplate) {
         this.repository = repository;
         this.orderRepository = orderRepository;
         this.tradeRepository = tradeRepository;
         this.positionRepository = positionRepository;
         this.walletRepository = walletRepository;
         this.tokenService = tokenService;
+        this.matchingEngine = matchingEngine;
         this.transactionTemplate = transactionTemplate;
     }
 
@@ -100,8 +103,8 @@ public class AssetService {
         position.setAvailableQuantity(deployedToken.initialSupply());
         positionRepository.save(position);
 
-        //TODO: bloquear el activo con findWithLockById y llamar a MatchingEngine.requote(asset), que crea las
-        // primeras órdenes de la plataforma, cuando MatchingEngine esté en main
+        //Primeras órdenes de la plataforma. No hace falta bloquear el activo: nadie más lo ve hasta el commit
+        matchingEngine.requote(asset);
         return asset;
     }
 
