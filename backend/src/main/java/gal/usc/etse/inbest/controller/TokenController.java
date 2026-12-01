@@ -24,12 +24,10 @@ public class TokenController {
         this.userService = userService;
     }
 
-    /*
     @GetMapping("/{id}")
-    public Token getTokenById(@PathVariable Long id) {
-        Token found = tokenService.
+    public ResponseEntity<Token> findToken(@PathVariable("id") Long tokenId) {
+        return ResponseEntity.of(tokenService.findById(tokenId).map(Token::from));
     }
-    */
 
     @PostMapping()
     @PreAuthorize("hasRole('ADMIN')")
