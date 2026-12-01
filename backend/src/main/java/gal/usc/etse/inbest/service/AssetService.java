@@ -2,8 +2,12 @@ package gal.usc.etse.inbest.service;
 
 import gal.usc.etse.inbest.blockchain.DeployedToken;
 import gal.usc.etse.inbest.exception.BlockchainPersistenceInconsistencyException;
+import gal.usc.etse.inbest.exception.ResourceNotFoundException;
 import gal.usc.etse.inbest.exception.TokenSymbolAlreadyExistsException;
 import gal.usc.etse.inbest.model.dto.CreateAssetRequest;
+import gal.usc.etse.inbest.model.dto.OrderBook;
+import gal.usc.etse.inbest.model.dto.PriceCandle;
+import gal.usc.etse.inbest.model.dto.PriceInterval;
 import gal.usc.etse.inbest.model.entity.Asset;
 import gal.usc.etse.inbest.model.entity.Order;
 import gal.usc.etse.inbest.model.entity.OrderSide;
@@ -16,18 +20,27 @@ import gal.usc.etse.inbest.model.entity.Wallet;
 import gal.usc.etse.inbest.repository.AssetRepository;
 import gal.usc.etse.inbest.repository.OrderRepository;
 import gal.usc.etse.inbest.repository.PositionRepository;
+import gal.usc.etse.inbest.repository.PriceLevel;
 import gal.usc.etse.inbest.repository.TradeRepository;
 import gal.usc.etse.inbest.repository.WalletRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Slf4j
@@ -125,5 +138,52 @@ public class AssetService {
     //Precio del trade más reciente del activo
     public Optional<BigDecimal> findLastTradePrice(Long assetId) {
         return tradeRepository.findFirstByBuyOrder_Asset_IdOrderByExecutedAtDesc(assetId).map(Trade::getPrice);
+    }
+
+    //Los depth mejores precios de cada lado del libro
+    public OrderBook findBook(Long assetId, int depth) {
+        requireAsset(assetId);
+        Limit limit = Limit.of(depth);
+        return new OrderBook(
+                assetId,
+                toLevels(orderRepository.findLevelsFromHighest(assetId, OrderSide.BUY, OPEN_STATUSES, limit)),
+                toLevels(orderRepository.findLevelsFromLowest(assetId, OrderSide.SELL, OPEN_STATUSES, limit)));
+    }
+
+    //Trades del activo, del más reciente al más antiguo. El orden es fijo: si lo eligiera el cliente podría ordenar
+    //por datos del comprador o del vendedor y deducir de quién es cada trade
+    public Page<Trade> findTrades(Long assetId, Pageable pageable) {
+        requireAsset(assetId);
+        Sort newestFirst = Sort.by(Sort.Direction.DESC, "executedAt", "id");
+        return tradeRepository.findByBuyOrder_Asset_Id(assetId,
+                PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), newestFirst));
+    }
+
+    //Velas de los últimos limit intervalos, contando el actual. Un intervalo sin trades no tiene vela
+    public List<PriceCandle> findPrices(Long assetId, PriceInterval interval, int limit) {
+        requireAsset(assetId);
+        OffsetDateTime from = interval.startOf(OffsetDateTime.now(ZoneOffset.UTC))
+                .minus(interval.duration().multipliedBy(limit - 1));
+
+        //LinkedHashMap conserva el orden en que llegan los trades, así que las velas salen ya ordenadas
+        Map<OffsetDateTime, List<Trade>> tradesByStart = new LinkedHashMap<>();
+        for (Trade trade : tradeRepository
+                .findByBuyOrder_Asset_IdAndExecutedAtGreaterThanEqualOrderByExecutedAtAscIdAsc(assetId, from)) {
+            tradesByStart.computeIfAbsent(interval.startOf(trade.getExecutedAt()), start -> new ArrayList<>())
+                    .add(trade);
+        }
+        return tradesByStart.entrySet().stream()
+                .map(entry -> PriceCandle.from(entry.getKey(), entry.getValue()))
+                .toList();
+    }
+
+    private void requireAsset(Long assetId) {
+        if (!repository.existsById(assetId)) {
+            throw new ResourceNotFoundException("Asset " + assetId + " not found");
+        }
+    }
+
+    private static List<OrderBook.Level> toLevels(List<PriceLevel> levels) {
+        return levels.stream().map(level -> new OrderBook.Level(level.getPrice(), level.getQuantity())).toList();
     }
 }
