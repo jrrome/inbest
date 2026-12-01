@@ -3,9 +3,12 @@ package gal.usc.etse.inbest.repository;
 import gal.usc.etse.inbest.model.entity.Asset;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 
 import java.time.OffsetDateTime;
+import java.util.Optional;
 
 public interface AssetRepository extends JpaRepository<Asset, Long> {
 
@@ -20,4 +23,8 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
             OffsetDateTime createdAtAfter,
             OffsetDateTime createdAtBefore,
             Pageable pageable);
+
+    // Bloquea la fila del activo: todas las operaciones sobre su libro de órdenes se hacen de una en una
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Asset> findWithLockById(Long id);
 }

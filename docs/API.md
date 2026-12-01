@@ -49,7 +49,34 @@ elementos del más reciente al más antiguo.
 |---|---|---|
 | `GET` | `/api/me/positions` | Posiciones del usuario |
 | `GET` | `/api/me/orders` | Órdenes del usuario, paginadas. Filtro opcional `?status=` |
+| `GET` | `/api/me/orders/{id}` | Una orden del usuario |
+| `POST` | `/api/me/orders` | Crear una orden límite y emparejarla (ver abajo) |
 | `GET` | `/api/me/trades` | Trades en los que el usuario compra o vende, paginados |
+
+### Crear una orden
+
+```json
+{ "assetId": 1, "side": "BUY", "quantity": "100000000000000000000", "price": 10.50 }
+```
+
+- `quantity` va en unidades mínimas del token (con 18 decimales, 1 token = 10^18). Conviene enviarla como
+  cadena, porque no cabe en un `number` de JavaScript.
+- `price` va en euros por token entero, con 8 decimales como máximo.
+- La orden se empareja al crearla. La respuesta (201) trae su estado después de los trades: `PENDING`,
+  `PARTIALLY_FILLED` o `FILLED`.
+- Una compra reserva precio × cantidad más la comisión de compra a la plataforma (`inbest.fees.platform-transfer`).
+  Lo que no se usa se libera cuando termina la orden.
+
+Errores (409, con `code` en el cuerpo):
+
+| `code` | Motivo |
+|---|---|
+| `WALLET_REQUIRED` | El usuario no tiene wallet |
+| `INSUFFICIENT_CASH` | No hay efectivo disponible para la reserva |
+| `INSUFFICIENT_TOKENS` | No hay tokens disponibles para vender |
+| `SELF_TRADE` | La orden cruzaría con otra orden abierta del mismo usuario |
+
+Si el activo no existe, devuelve 404. Si los datos no son válidos, 400.
 
 ### Tokens
 
@@ -64,6 +91,5 @@ elementos del más reciente al más antiguo.
 | `GET` | `/api/assets` | Activos con precio de referencia, mejor bid/ask y último trade |
 | `GET` | `/api/assets/{id}` | Un activo |
 | `POST` | `/api/assets` | Crear un activo: token, posición del sistema y órdenes de la plataforma. Solo admin |
-| `POST` | `/api/me/orders` | Crear una orden límite. 409 `WALLET_REQUIRED` sin wallet |
 | `DELETE` | `/api/me/orders/{id}` | Cancelar una orden |
 | `GET` | `/api/tokens/{id}` | Un token |

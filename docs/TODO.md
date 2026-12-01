@@ -13,12 +13,8 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 ## Backend: camino de la demo
 
 - [ ] Separar el despliegue: `TokenService.deploy` devuelve `DeployedToken` sin tocar la BD
-- [ ] Crear activo: `POST /api/assets` (token, activo, posición del sistema, órdenes)
-- [ ] Recotizar las órdenes de la plataforma
-- [ ] Crear órdenes con emparejamiento (reservas, trades, `cash_transactions`, precio de referencia)
-- [ ] Exigir wallet para crear órdenes (409 `WALLET_REQUIRED`)
-- [ ] Comisión fija por orden contra la plataforma y tipo `FEE` (migración)
-- [ ] Cancelar órdenes
+- [ ] Crear activo: `POST /api/assets` (token, activo, posición del sistema y primeras órdenes con `MatchingEngine.requote`)
+- [ ] Cancelar órdenes: `DELETE /api/me/orders/{id}` con `MatchingEngine.cancel`, bloqueando antes el activo
 - [ ] Liquidación: cola de trades, `transfer` firmado por el vendedor, estado del trade
 - [ ] Recarga de ETH antes de vender, cobrada en euros
 
@@ -38,10 +34,12 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Hecho recientemente
 
+- Crear órdenes con emparejamiento, reservas, comisión `FEE`, precio de referencia y recotización de la plataforma
 - Ejecutor único de blockchain: un hilo, nonce propio y hash calculado antes de enviar (5913a82)
 - Lectura de efectivo, ingresos, movimientos, órdenes, trades y posiciones del usuario (Miguel, 24-25 nov)
 
 ## Por decidir
 
+- [ ] ¿Las comisiones se abonan en la cuenta de efectivo de la plataforma? Ahora solo se cobran al comprador
 - [ ] Framework sobre Vite
 - [ ] ¿La primera recarga de ETH es gratis? (columna `funded_at`)

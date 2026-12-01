@@ -4,5 +4,6 @@ public enum CashTransactionType {
     DEPOSIT,
     WITHDRAWAL,
     BUY,
-    SELL
+    SELL,
+    FEE
 }
