@@ -80,6 +80,28 @@ public class Trade {
         this.chainId = chainId;
     }
 
+    // Estados de la liquidación. Cumplen ck_trades_settlement: el hash existe desde que se envía la transferencia
+    // y confirmed_at solo si se confirmó
+    public void markSubmitted(String txHash) {
+        this.settlementStatus = SettlementStatus.SUBMITTED;
+        this.txHash = txHash;
+    }
+
+    public void markConfirmed() {
+        this.settlementStatus = SettlementStatus.CONFIRMED;
+        this.confirmedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void markFailed() {
+        this.settlementStatus = SettlementStatus.FAILED;
+    }
+
+    // El nodo no llegó a recibir la transferencia, así que se puede volver a firmar
+    public void markPending() {
+        this.settlementStatus = SettlementStatus.PENDING;
+        this.txHash = null;
+    }
+
     @PrePersist
     private void onCreate() {
         this.executedAt = OffsetDateTime.now(ZoneOffset.UTC);

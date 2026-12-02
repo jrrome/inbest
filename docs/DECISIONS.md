@@ -46,6 +46,14 @@ La wallet del sistema es la cuenta admin y no guarda clave en la base de datos.
 
 La transferencia del token la firma el vendedor con un `transfer` ERC-20. No hace falta cambiar el contrato.
 
+- El emparejamiento aplica el trade en la base de datos al momento: el comprador ya tiene los tokens disponibles. La liquidación en la blockchain va después, en `SettlementService`.
+- Un proceso periódico (`inbest.settlement.poll-interval-seconds`) liquida los trades de uno en uno y en orden de id. Un comprador puede revender antes de que su compra llegue a la cadena, así que el orden importa.
+- Cuando vende la plataforma, firma la cuenta admin. Cuando vende un usuario, se descifra su clave y antes se le recarga ETH si hace falta (ver decisión 7).
+- Estados: `PENDING` → `SUBMITTED` → `CONFIRMED` o `FAILED`. El hash se guarda como `SUBMITTED` antes de enviar la transacción.
+- Si el nodo no responde, la ronda se para y el trade se retoma en la siguiente, sin saltarse ninguno.
+- Un trade `SUBMITTED` se resuelve con su recibo. Si el nodo no conoce el hash, nunca llegó a enviarse y se vuelve a firmar.
+- Si la transferencia se revierte, el trade queda `FAILED` y no se deshace en la base de datos: los tokens pueden haberse revendido ya. Los siguientes trades se siguen liquidando. Un `FAILED` indica que la cadena y la base de datos ya no cuadran y hay que revisarlo a mano.
+
 ## 6. Emisión
 
 El token se mintea entero en el constructor del contrato. Desplegarlo y emitir la supply es una única transacción, así que crear un activo es síncrono.

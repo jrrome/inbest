@@ -11,8 +11,7 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Backend: camino de la demo
 
-- [ ] Liquidación: cola de trades, `transfer` firmado por el vendedor, estado del trade
-- [ ] Recarga de ETH antes de vender, cobrada en euros
+- [ ] Revisión de los trades `FAILED`: ahora solo quedan en el log y en la tabla
 
 ## Backend: después
 
@@ -24,6 +23,8 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Hecho recientemente
 
+- Liquidación en la blockchain de los trades, en orden, con recarga de ETH cobrada en euros y recuperación de los que quedaron a medias
+- Endpoints de mercado: libro agrupado por precio, trades de un activo e histórico de precios (Miguel)
 - Crear y cancelar órdenes, con emparejamiento, reservas, comisión `FEE` y recotización de la plataforma
 - Activos: listado, detalle y creación con las primeras órdenes de la plataforma; detalle de token (Miguel)
 - `BigInteger` como cadena en el JSON, `Location` de los ingresos, eventos sin actor, errores de validación como `ProblemDetail` y SEUR fuera del script de despliegue (Miguel)

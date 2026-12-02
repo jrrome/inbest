@@ -26,6 +26,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 // Esta clase es para solucionar un problema con los nonces, si se quieren ejecutar dos transacciones sobre la misma
 // dirección a la vez, se va a usar el mismo nonce. La transacción que se ejecute antes ganará y la otra perderá,
@@ -55,27 +56,19 @@ public class BlockchainExecutor {
 
     // Firma y envía en el hilo único. El futuro se completa con el hash en cuanto el nodo acepta la transacción
     public CompletableFuture<String> send(Credentials signer, RawTxSpec spec) {
-        return CompletableFuture.supplyAsync(() -> signAndSend(signer, spec), thread);
+        return send(signer, spec, txHash -> { });
+    }
+
+    // beforeSend recibe el hash ya calculado y se ejecuta justo antes de enviar, en el hilo único. Sirve para
+    // registrarlo primero; si lanza una excepción, la transacción no se envía
+    public CompletableFuture<String> send(Credentials signer, RawTxSpec spec, Consumer<String> beforeSend) {
+        return CompletableFuture.supplyAsync(() -> signAndSend(signer, spec, beforeSend), thread);
     }
 
     // Envía y espera el recibo fuera del hilo único, para no frenar los envíos que vienen detrás
     public TransactionReceipt sendAndWait(Credentials signer, RawTxSpec spec) {
-        String txHash;
-        try {
-            txHash = send(signer, spec).join();
-        } catch (CompletionException e) {
-            if (e.getCause() instanceof BlockchainException be) {
-                throw be;
-            }
-            throw new BlockchainException("Error sending transaction", e.getCause());
-        }
-
-        TransactionReceipt receipt;
-        try {
-            receipt = receiptProcessor.waitForTransactionReceipt(txHash);
-        } catch (IOException | TransactionException e) {
-            throw new BlockchainException("Error waiting for the receipt of transaction " + txHash, e);
-        }
+        String txHash = join(send(signer, spec));
+        TransactionReceipt receipt = awaitReceipt(txHash);
         if (!receipt.isStatusOK()) {
             throw new BlockchainException("Transaction " + txHash + " reverted with status " + receipt.getStatus(),
                     null);
@@ -83,7 +76,28 @@ public class BlockchainExecutor {
         return receipt;
     }
 
-    private String signAndSend(Credentials signer, RawTxSpec spec) {
+    // Espera el recibo, también si la transacción se revirtió. Falla si no llega a tiempo
+    public TransactionReceipt awaitReceipt(String txHash) {
+        try {
+            return receiptProcessor.waitForTransactionReceipt(txHash);
+        } catch (IOException | TransactionException e) {
+            throw new BlockchainException("Error waiting for the receipt of transaction " + txHash, e);
+        }
+    }
+
+    // Espera el envío y deja pasar las excepciones de la tarea tal cual, sin el CompletionException que las envuelve
+    public static String join(CompletableFuture<String> sent) {
+        try {
+            return sent.join();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            throw new BlockchainException("Error sending transaction", e.getCause());
+        }
+    }
+
+    private String signAndSend(Credentials signer, RawTxSpec spec, Consumer<String> beforeSend) {
         String address = signer.getAddress().toLowerCase(Locale.ROOT);
         try {
             BigInteger nonce = nonceFor(address);
@@ -97,6 +111,7 @@ public class BlockchainExecutor {
             // El hash se calcula antes de enviar, para poder registrarlo antes en el WAL
             String signed = Numeric.toHexString(TransactionEncoder.signMessage(raw, chainId, signer));
             String txHash = Hash.sha3(signed).toLowerCase(Locale.ROOT);
+            beforeSend.accept(txHash);
 
             EthSendTransaction response = web3j.ethSendRawTransaction(signed).send();
             if (response.hasError()) {
