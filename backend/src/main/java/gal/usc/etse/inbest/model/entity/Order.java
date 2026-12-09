@@ -87,7 +87,7 @@ public class Order {
     @Column(name = "reserved_cash", nullable = false, precision = 20, scale = 8)
     private BigDecimal reservedCash = BigDecimal.ZERO;
 
-    // Si ya se cobró la comisión de compra a la plataforma; solo en las compras
+    // Si ya se cobró la comisión de la orden: la de comprar a la plataforma o la de vender
     @Setter
     @Column(name = "fee_charged", nullable = false)
     private boolean feeCharged = false;

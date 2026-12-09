@@ -53,7 +53,7 @@ public class MatchingEngine {
     private final CashTransactionRepository cashTransactionRepository;
     private final UserRepository userRepository;
     private final WalletRepository walletRepository;
-    private final BigDecimal platformFee;
+    private final BigDecimal transferFee;
     private volatile Long systemUserId;
 
     public MatchingEngine(
@@ -64,7 +64,7 @@ public class MatchingEngine {
             CashTransactionRepository cashTransactionRepository,
             UserRepository userRepository,
             WalletRepository walletRepository,
-            @Value("${inbest.fees.platform-transfer}") BigDecimal platformFee) {
+            @Value("${inbest.fees.transfer}") BigDecimal transferFee) {
         this.orderRepository = orderRepository;
         this.tradeRepository = tradeRepository;
         this.positionRepository = positionRepository;
@@ -72,7 +72,7 @@ public class MatchingEngine {
         this.cashTransactionRepository = cashTransactionRepository;
         this.userRepository = userRepository;
         this.walletRepository = walletRepository;
-        this.platformFee = platformFee;
+        this.transferFee = transferFee;
     }
 
     // Euros de quantity unidades mínimas a price euros por token entero
@@ -80,8 +80,8 @@ public class MatchingEngine {
         return new BigDecimal(quantity).movePointLeft(decimals).multiply(price).setScale(CASH_SCALE, rounding);
     }
 
-    public BigDecimal platformFee() {
-        return platformFee;
+    public BigDecimal transferFee() {
+        return transferFee;
     }
 
     public boolean isPlatform(User user) {
@@ -213,8 +213,12 @@ public class MatchingEngine {
 
         boolean platformSells = isPlatform(sell.getUser());
         boolean platformBuys = isPlatform(buy.getUser());
-        if (platformSells && !buy.isFeeCharged()) {
-            chargeFee(buy, buyerCash, trade);
+        if (platformSells) {
+            if (!buy.isFeeCharged()) {
+                chargeBuyFee(buy, buyerCash, sellerCash, trade);
+            }
+        } else if (!sell.isFeeCharged()) {
+            chargeSellFee(sell, sellerCash, platformBuys ? buyerCash : lockCash(systemUser()), amount, trade);
         }
 
         fill(buy, quantity);
@@ -227,15 +231,37 @@ public class MatchingEngine {
         return platformSells || platformBuys;
     }
 
-    // La comisión ya está dentro de lo reservado al crear la compra
-    private void chargeFee(Order buy, CashAccount buyerCash, Trade trade) {
+    /*
+     * Cada transferencia en la blockchain paga una comisión por orden, que se abona a la plataforma porque ella pone el
+     * gas: si vende la plataforma, el comprador; si vende un usuario, el vendedor. La de compra ya está dentro de lo
+     * reservado al crear la orden
+     */
+    private void chargeBuyFee(Order buy, CashAccount buyerCash, CashAccount platformCash, Trade trade) {
         buy.setFeeCharged(true);
-        if (platformFee.signum() == 0) {
+        if (transferFee.signum() == 0) {
             return;
         }
-        buy.setReservedCash(buy.getReservedCash().subtract(platformFee));
-        buyerCash.setReservedCash(buyerCash.getReservedCash().subtract(platformFee));
-        cashTransactionRepository.save(new CashTransaction(buyerCash, CashTransactionType.FEE, platformFee, trade));
+        buy.setReservedCash(buy.getReservedCash().subtract(transferFee));
+        buyerCash.setReservedCash(buyerCash.getReservedCash().subtract(transferFee));
+        payFee(buyerCash, platformCash, transferFee, trade);
+    }
+
+    // La de venta se descuenta de lo que cobra el vendedor en el primer trade; si no llega, se cobra lo que haya
+    private void chargeSellFee(Order sell, CashAccount sellerCash, CashAccount platformCash, BigDecimal amount,
+                               Trade trade) {
+        sell.setFeeCharged(true);
+        BigDecimal fee = transferFee.min(amount);
+        if (fee.signum() == 0) {
+            return;
+        }
+        sellerCash.setAvailableCash(sellerCash.getAvailableCash().subtract(fee));
+        payFee(sellerCash, platformCash, fee, trade);
+    }
+
+    private void payFee(CashAccount payer, CashAccount platformCash, BigDecimal fee, Trade trade) {
+        record(payer, CashTransactionType.FEE, fee, trade);
+        platformCash.setAvailableCash(platformCash.getAvailableCash().add(fee));
+        record(platformCash, CashTransactionType.FEE_INCOME, fee, trade);
     }
 
     private void fill(Order order, BigInteger quantity) {

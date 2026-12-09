@@ -146,7 +146,7 @@ public class OrderService {
     // Se reserva el importe al precio límite más la comisión, por si la orden opera con la plataforma
     private void reserveCash(User user, Asset asset, Order order) {
         BigDecimal reserved = MatchingEngine.cost(order.getQuantity(), order.getPrice(),
-                asset.getToken().getDecimals(), RoundingMode.CEILING).add(matchingEngine.platformFee());
+                asset.getToken().getDecimals(), RoundingMode.CEILING).add(matchingEngine.transferFee());
         CashAccount cash = cashAccountRepository.findWithLockByUser_Id(user.getId())
                 .filter(account -> account.getAvailableCash().compareTo(reserved) >= 0)
                 .orElseThrow(() -> new OrderRejectedException(Reason.INSUFFICIENT_CASH,
