@@ -101,10 +101,19 @@ La wallet es opcional y cada usuario tiene como mucho una (`uq_wallets_user`).
 
 ## 11. Frontend
 
-El frontend es una SPA hecha con Vite, sin ningún framework encima, en `frontend/`.
+El frontend es una SPA hecha con React y Vite, sin meta-framework (Next, Remix...), en `frontend/`.
+
+- JavaScript, con pnpm como gestor de paquetes.
+- Estilos con CSS Modules sobre variables CSS (`src/styles/tokens.css`), sacadas de la dirección Jade ahumado del Figma.
+- Los controles interactivos se construyen sobre React Aria Components para cumplir WCAG 2.2 AA.
 
 - Se sirve en `http://localhost:5173`, que es la URL registrada en el client `inbest-frontend` de Keycloak.
-- El login usa Authorization Code con PKCE contra `inbest-frontend`. El backend solo valida el access token que llega en `Authorization: Bearer`.
+- El login usa Authorization Code con PKCE contra `inbest-frontend`, con `keycloak-js`. El backend solo valida el access token que llega en `Authorization: Bearer`.
+- Los formularios de login y registro son las páginas de Keycloak, en español. La SPA no ve nunca la contraseña.
+- Los tokens se guardan en `sessionStorage`: la sesión sobrevive a una recarga pero no a cerrar la pestaña. `localStorage` la compartiría entre pestañas y la mantendría tras cerrar el navegador, algo que no queremos en una app financiera.
+- El access token se renueva bajo demanda, antes de cada petición, para que la caducidad por inactividad de Keycloak (30 min) cierre la sesión.
+- En desarrollo, Vite hace de proxy de `/api` hacia el backend, que no tiene CORS configurado.
+- La ilustración de la pantalla de bienvenida es el shader del Figma, con `@figma/expressive-components` (WebGPU). Sin WebGPU se ve el color base del panel.
 
 ## 12. Documentación de la API
 

@@ -1,0 +1,113 @@
+.button {
+  composes: interactive from '../../styles/surfaces.module.css';
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  font-weight: var(--weight-semibold);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  user-select: none;
+}
+
+.button > svg {
+  width: 1.15em;
+  height: 1.15em;
+  flex-shrink: 0;
+}
+
+.button[data-pressed] {
+  transform: translateY(1px) scale(0.98);
+}
+
+.button[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+  box-shadow: none;
+}
+
+.button[data-pending] {
+  cursor: progress;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+/* Tamaños */
+
+.sm {
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  font-size: var(--text-md);
+}
+
+.md {
+  min-height: 3.125rem;
+  padding: 0 var(--space-5);
+  font-size: 0.9375rem;
+}
+
+.lg {
+  min-height: 3.375rem;
+  padding: 0 var(--space-6);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+}
+
+/* Variantes */
+
+.primary {
+  composes: primary from '../../styles/surfaces.module.css';
+}
+
+.primary[data-hovered] {
+  filter: brightness(1.05) saturate(1.05);
+}
+
+.secondary {
+  composes: glass from '../../styles/surfaces.module.css';
+  color: var(--color-fg);
+}
+
+.secondary[data-hovered] {
+  border-color: var(--border-control);
+  background: var(--surface-selected);
+}
+
+.ghost {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-fg-muted);
+}
+
+.ghost[data-hovered] {
+  background: var(--surface-raised);
+  color: var(--color-fg);
+}
+
+.dashed {
+  border: 1.5px dashed var(--border-dashed);
+  background: rgb(6 42 34 / 0.19);
+  color: var(--color-fg-muted);
+}
+
+.dashed[data-hovered] {
+  border-color: var(--color-fg-muted);
+  color: var(--color-fg);
+}
+
+.danger {
+  border: 1px solid transparent;
+  background: var(--status-failed);
+  color: var(--color-on-primary);
+  box-shadow: 0 8px 10px rgb(255 141 131 / 0.25), var(--highlight-inset-strong);
+}
+
+.danger[data-hovered] {
+  filter: brightness(1.06);
+}

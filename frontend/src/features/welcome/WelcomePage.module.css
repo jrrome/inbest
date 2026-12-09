@@ -1,0 +1,85 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-12);
+  padding: var(--space-8) clamp(var(--space-6), 6vw, var(--space-22));
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  max-width: 32rem;
+}
+
+.eyebrow {
+  margin-bottom: var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.title {
+  font-size: clamp(2rem, 4vw, var(--text-2xl));
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.lead {
+  margin-top: var(--space-3);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  line-height: 1.5;
+  color: var(--color-fg-muted);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-8);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg-muted);
+}
+
+.footer > svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* La ilustración es decorativa: en pantallas estrechas se omite para no desplazar las acciones */
+.visual {
+  display: none;
+}
+
+@media (min-width: 60rem) {
+  .page {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+  }
+
+  .intro {
+    padding-block: var(--space-12);
+  }
+
+  .visual {
+    display: block;
+    padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  }
+}

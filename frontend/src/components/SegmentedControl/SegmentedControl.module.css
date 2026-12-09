@@ -1,0 +1,95 @@
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+
+.segment {
+  composes: interactive from '../../styles/surfaces.module.css';
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg-muted);
+  font-weight: var(--weight-medium);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.segment[data-hovered] {
+  color: var(--color-fg);
+}
+
+/*
+ * El fondo del seleccionado apenas contrasta con el grupo (1,5:1); el borde,
+ * el peso de la fuente y el color del texto hacen que el estado se distinga
+ */
+.segment[data-selected] {
+  border-color: var(--border-control);
+  background: var(--surface-selected);
+  color: var(--color-fg);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-segment);
+}
+
+.segment[data-pressed] {
+  transform: scale(0.96);
+}
+
+.segment[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.segment svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+/* Tamaños */
+
+.sm .segment {
+  min-height: 2.1875rem;
+  padding: 0 0.75rem;
+  font-size: var(--text-md);
+}
+
+.md {
+  padding: 5px;
+  gap: 4px;
+}
+
+.md .segment {
+  min-height: 2.625rem;
+  padding: 0 0.875rem;
+  font-size: var(--text-base);
+}
+
+.sm .iconOnly {
+  width: 2.1875rem;
+  padding: 0;
+}
+
+.md .iconOnly {
+  width: 2.625rem;
+  padding: 0;
+}
+
+.group[data-disabled] {
+  opacity: 0.6;
+}
+
+@media (forced-colors: active) {
+  .segment[data-selected] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

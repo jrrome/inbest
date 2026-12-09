@@ -1,0 +1,127 @@
+/* Estructura y aspecto compartidos por todos los campos de formulario */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4375rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+}
+
+.description {
+  font-size: var(--text-sm);
+  color: var(--color-fg-subtle);
+}
+
+.error {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--status-failed);
+}
+
+.errorIcon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  margin-top: 0.0625rem;
+}
+
+/* Caja del control: contiene el input y sus adornos */
+.control {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.125rem;
+  padding: 0 1.125rem;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-md);
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-field), var(--highlight-inset);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+.control:hover {
+  border-color: rgb(217 246 224 / 0.6);
+}
+
+.control:focus-within {
+  border-color: var(--border-focus);
+  box-shadow:
+    0 0 0 1px var(--border-focus),
+    0 0 0 5px rgb(217 246 178 / 0.18),
+    var(--highlight-inset);
+}
+
+.field[data-invalid] .control {
+  border-color: var(--status-failed);
+}
+
+.field[data-invalid] .control:focus-within {
+  box-shadow:
+    0 0 0 1px var(--status-failed),
+    0 0 0 5px rgb(255 141 131 / 0.18),
+    var(--highlight-inset);
+}
+
+.field[data-disabled] .control {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.control > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+  color: var(--color-fg-subtle);
+}
+
+/* El foco se ve en la caja (.control), por eso el input no tiene outline propio */
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  min-height: 3rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-fg);
+  font-size: var(--text-base);
+  font-weight: var(--weight-medium);
+  outline: none;
+}
+
+.input::placeholder {
+  color: var(--color-fg-subtle);
+  opacity: 1;
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+/* Los botones dentro de la caja se acercan al borde para no dejar un hueco excesivo */
+.endAdornment {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-right: -0.625rem;
+}
+
+@media (forced-colors: active) {
+  .control:focus-within {
+    outline: 2px solid Highlight;
+  }
+}

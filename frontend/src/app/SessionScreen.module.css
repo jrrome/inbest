@@ -1,0 +1,44 @@
+.screen {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: var(--space-6);
+}
+
+/* Aparece con retraso para no parpadear cuando la comprobación es inmediata */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-weight: var(--weight-medium);
+  color: var(--color-fg-muted);
+  animation: appear var(--duration-base) ease-out 400ms both;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+.panel {
+  composes: glass from '../styles/surfaces.module.css';
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
+  width: min(100%, 30rem);
+  padding: var(--space-8);
+  border-radius: var(--radius-xl);
+}
+
+.title {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.text {
+  color: var(--color-fg-muted);
+  line-height: 1.5;
+}

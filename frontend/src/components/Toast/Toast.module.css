@@ -1,0 +1,115 @@
+.region {
+  position: fixed;
+  right: var(--space-6);
+  bottom: var(--space-6);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column-reverse;
+  gap: var(--space-3);
+  width: min(24rem, calc(100vw - var(--space-8)));
+  outline: none;
+}
+
+.region[data-focus-visible] {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 4px;
+  border-radius: var(--radius-lg);
+}
+
+.toast {
+  composes: popover from '../../styles/surfaces.module.css';
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius-lg);
+  border-left: 3px solid var(--tone);
+  outline: none;
+  animation: enter var(--duration-slow) var(--ease-out);
+}
+
+.toast[data-focus-visible] {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.icon {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+  margin-top: 0.0625rem;
+  color: var(--tone);
+}
+
+.content {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.title {
+  color: var(--color-fg);
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.description {
+  color: var(--color-fg-muted);
+  font-size: var(--text-sm);
+}
+
+.close {
+  composes: interactive from '../../styles/surfaces.module.css';
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  margin: -0.375rem -0.375rem 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-fg-muted);
+}
+
+.close svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+.close[data-hovered] {
+  background: var(--surface-selected);
+  color: var(--color-fg);
+}
+
+.success {
+  --tone: var(--status-confirmed);
+}
+
+.info {
+  --tone: var(--status-submitted);
+}
+
+.error {
+  --tone: var(--status-failed);
+}
+
+@media (max-width: 30rem) {
+  .region {
+    right: var(--space-4);
+    bottom: var(--space-4);
+    left: var(--space-4);
+    width: auto;
+  }
+}

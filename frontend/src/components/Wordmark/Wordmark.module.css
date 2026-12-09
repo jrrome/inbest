@@ -1,0 +1,6 @@
+.wordmark {
+  font-family: var(--font-brand);
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--color-fg);
+}

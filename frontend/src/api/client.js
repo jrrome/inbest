@@ -1,0 +1,55 @@
+import { getAccessToken } from '../auth'
+
+/* Error de la API con los campos de ProblemDetail; code solo viene en los 409 */
+export class ApiError extends Error {
+  constructor(status, problem = {}) {
+    super(problem.detail || problem.title || `Error ${status}`)
+    this.name = 'ApiError'
+    this.status = status
+    this.title = problem.title
+    this.detail = problem.detail
+    this.code = problem.code
+  }
+}
+
+async function send(path, { body, headers, ...options }, forceRefresh) {
+  const token = await getAccessToken({ force: forceRefresh })
+  return fetch(path, {
+    ...options,
+    headers: {
+      Accept: 'application/json',
+      ...(body !== undefined && { 'Content-Type': 'application/json' }),
+      ...headers,
+      Authorization: `Bearer ${token}`,
+    },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  })
+}
+
+async function readProblem(response) {
+  try {
+    return await response.json()
+  } catch {
+    return {}
+  }
+}
+
+/*
+ * Llama a /api con el access token. Si el backend responde 401 (token revocado
+ * o desfasado), renueva el token una vez y repite la petición.
+ * body se envía como JSON; la respuesta se devuelve ya parseada (null si no hay cuerpo).
+ */
+export async function apiFetch(path, options = {}) {
+  let response = await send(path, options, false)
+  if (response.status === 401) {
+    response = await send(path, options, true)
+  }
+
+  if (!response.ok) {
+    throw new ApiError(response.status, await readProblem(response))
+  }
+
+  if (response.status === 204) return null
+  const text = await response.text()
+  return text ? JSON.parse(text) : null
+}

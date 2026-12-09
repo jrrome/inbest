@@ -1,0 +1,89 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+/* Alinea descripción y error con el texto, no con la caja */
+.indented {
+  padding-left: 1.875rem;
+}
+
+.checkbox {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: flex-start;
+  gap: 0.625rem;
+  min-height: 1.5rem;
+  padding: 0.125rem 0;
+  color: var(--color-fg-muted);
+  font-size: var(--text-md);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.box {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin-top: 0.0625rem;
+  border: 1.5px solid var(--border-control);
+  border-radius: var(--radius-sm);
+  background: var(--surface-glass);
+  color: var(--color-on-primary);
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+.box svg {
+  width: 0.875rem;
+  height: 0.875rem;
+  stroke-width: 3;
+}
+
+.label {
+  line-height: 1.45;
+}
+
+.checkbox[data-hovered] .box {
+  border-color: var(--color-fg-muted);
+}
+
+.checkbox[data-pressed] .box {
+  transform: scale(0.92);
+}
+
+.checkbox[data-selected] .box,
+.checkbox[data-indeterminate] .box {
+  border-color: transparent;
+  background: var(--gradient-primary);
+  box-shadow: var(--shadow-primary-soft), var(--highlight-inset-strong);
+}
+
+.checkbox[data-focus-visible] .box {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+.field[data-invalid] .box {
+  border-color: var(--status-failed);
+}
+
+.field[data-disabled] .checkbox {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (forced-colors: active) {
+  .checkbox[data-selected] .box,
+  .checkbox[data-indeterminate] .box {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

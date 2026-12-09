@@ -1,0 +1,131 @@
+/*
+ * Tokens de la dirección Jade ahumado (Figma: Design language / Jade ahumado).
+ * Los colores de texto cumplen WCAG AA sobre --color-bg y sobre --surface-glass.
+ */
+:root {
+  color-scheme: dark;
+
+  /* Fondo */
+  --color-bg: #0b2f24;
+  --color-bg-deep: #071d17;
+  --glow-1: #1e7a55;
+  --glow-2: #5fa86a;
+  --glow-3: #0c4a3a;
+
+  /* Superficies de vidrio */
+  --surface-glass: rgb(6 42 34 / 0.55);
+  --surface-raised: rgb(255 255 255 / 0.06);
+  --surface-selected: rgb(255 255 255 / 0.14);
+  --surface-popover: rgb(8 40 31 / 0.94);
+  --surface-overlay: rgb(4 18 14 / 0.72);
+  --glass-blur: 12px;
+
+  /* Texto */
+  --color-fg: #eef8ef;
+  --color-fg-muted: #a6c9b8;
+  /* En Figma es #6c9585, que da 4,3:1 sobre el fondo; se aclara para llegar a AA */
+  --color-fg-subtle: #8aae9f;
+  --color-accent: #d9f6b2;
+  --color-on-primary: #13372a;
+  /* En Figma el atajo del tooltip va al 60 %, que da 3,6:1 sobre el acento */
+  --color-on-primary-muted: rgb(19 55 42 / 0.72);
+
+  /* Bordes */
+  --border-subtle: rgb(217 246 224 / 0.14);
+  /* Borde de controles con 3:1 frente al fondo (WCAG 1.4.11) */
+  --border-control: rgb(217 246 224 / 0.45);
+  --border-focus: var(--color-accent);
+  /* En Figma el borde discontinuo va al 28 %; al 50 % llega a 3:1 */
+  --border-dashed: rgb(238 248 239 / 0.5);
+  --divider: rgb(238 248 239 / 0.14);
+
+  /* Acción principal */
+  --primary-from: #e6fbb8;
+  --primary-to: #a9eba4;
+  --gradient-primary: linear-gradient(90deg, var(--primary-from), var(--primary-to));
+
+  /* Estados de órdenes y trades */
+  --status-pending: #f3cf6b;
+  --status-partial: #c3e37e;
+  --status-submitted: #86d6ea;
+  --status-confirmed: #8feba8;
+  --status-failed: #ff8d83;
+  --status-cancelled: #7fa194;
+  --status-confirmed-bg: rgb(143 235 168 / 0.16);
+  --status-submitted-bg: rgb(134 214 234 / 0.12);
+  --status-failed-bg: rgb(255 141 131 / 0.14);
+  --status-neutral-bg: rgb(238 248 239 / 0.08);
+
+  /* Tipografía */
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: 'Newsreader', Georgia, serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-md: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2.5rem;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+  --weight-extrabold: 800;
+  --tracking-tight: -0.02em;
+  --tracking-caps: 0.08em;
+  --leading-tight: 1.2;
+  --leading-normal: 1.5;
+
+  /* Espaciado (base 4 px) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-22: 5.5rem;
+
+  /* Radios */
+  --radius-sm: 6px;
+  --radius-md: 16px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  /* Sombras */
+  --shadow-glass: 0 1px 1.5px rgb(0 0 0 / 0.21), 0 10px 14px rgb(0 0 0 / 0.35);
+  --shadow-field: 0 1px 1.5px rgb(0 0 0 / 0.21), 0 10px 14px rgb(0 0 0 / 0.17);
+  --shadow-primary: 0 8px 10px rgb(169 235 164 / 0.38);
+  --shadow-primary-soft: 0 8px 10px rgb(169 235 164 / 0.2);
+  --shadow-segment: 0 2px 3px rgb(0 0 0 / 0.31);
+  --shadow-popover: 0 16px 40px rgb(0 0 0 / 0.45), 0 2px 6px rgb(0 0 0 / 0.3);
+  --highlight-inset: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --highlight-inset-strong: inset 0 1px 0 rgb(255 255 255 / 0.35);
+
+  /* Foco */
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--border-focus);
+
+  /* Movimiento */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Objetivo táctil cómodo (WCAG 2.5.5); el mínimo AA de 2.5.8 es 24 px */
+  --target-min: 44px;
+
+  /* Capas */
+  --z-overlay: 50;
+  --z-toast: 60;
+  --z-skip-link: 100;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}

@@ -300,6 +300,27 @@ Client que usará la SPA del frontend.
 `5173` es el puerto por defecto de Vite. Si el frontend usa otro puerto, hay que
 actualizar estas tres opciones.
 
+La SPA se integra con [`keycloak-js`](https://www.npmjs.com/package/keycloak-js),
+configurado en `frontend/.env.development` (`VITE_KEYCLOAK_URL`, `VITE_KEYCLOAK_REALM`,
+`VITE_KEYCLOAK_CLIENT_ID`). El código está en `frontend/src/auth/`:
+
+- **Entrar y Crear cuenta** redirigen a las páginas de Keycloak con `ui_locales=es`.
+  Keycloak vuelve a `http://localhost:5173/` con el `code` en el fragmento de la URL
+  y `keycloak-js` lo canjea con el `code_verifier` de PKCE.
+- **Sesión:** los tokens se guardan en `sessionStorage`. Sobreviven a una recarga,
+  pero no a cerrar la pestaña, y no se comparten entre pestañas. Al recargar, la SPA
+  renueva el access token con el refresh token guardado.
+- **Renovación:** el access token se renueva solo cuando hace falta, antes de cada
+  petición a la API (`getAccessToken`). No hay renovación en segundo plano, así que
+  *SSO Session Idle* (30 min) cierra la sesión de un usuario inactivo. Si Keycloak
+  rechaza el refresh token, la SPA vuelve a la pantalla de bienvenida y avisa de que
+  la sesión ha caducado.
+- **Cerrar sesión** borra los tokens y redirige al endpoint de logout de Keycloak con
+  `id_token_hint`, que cierra la sesión SSO y vuelve a `http://localhost:5173/` sin
+  pedir confirmación.
+- **API:** Vite hace de proxy de `/api` hacia `http://localhost:8080`, así que el
+  navegador nunca hace peticiones de otro origen y el backend no necesita CORS.
+
 ### 5.7. Client `inbest-dev`
 
 *Clients → inbest-dev*
