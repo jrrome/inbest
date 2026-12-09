@@ -105,3 +105,11 @@ El frontend es una SPA hecha con Vite, sin ningún framework encima, en `fronten
 
 - Se sirve en `http://localhost:5173`, que es la URL registrada en el client `inbest-frontend` de Keycloak.
 - El login usa Authorization Code con PKCE contra `inbest-frontend`. El backend solo valida el access token que llega en `Authorization: Bearer`.
+
+## 12. Documentación de la API
+
+El contrato de la API se genera desde el código con springdoc-openapi: `/v3/api-docs` (OpenAPI 3.1) y Swagger UI en `http://localhost:8080/swagger-ui.html`, abiertos sin token.
+
+- Los esquemas salen de los records de `model/dto`, así que no se desfasan. Los `BigInteger` se documentan como cadena, igual que salen en el JSON.
+- Swagger UI no hace login: se pega en *Authorize* un access token obtenido con el client `inbest-dev` (ver `docs/KEYCLOAK.md`). Un login con Keycloak desde Swagger obligaría a registrar otro origen y otra URL de redirección en el realm.
+- `docs/API.md` se queda con lo que el esquema no cuenta: las convenciones, el significado de los `code` de los 409 y las reglas de negocio de cada endpoint.

@@ -14,6 +14,11 @@ El usuario local se crea la primera vez que llega un token suyo. Los detalles
 están en [KEYCLOAK.md](KEYCLOAK.md) y las convenciones de rutas en la decisión 9 de
 [DECISIONS.md](DECISIONS.md).
 
+Los campos de cada petición y respuesta, los valores de los enums y los parámetros de cada ruta están en Swagger UI,
+`http://localhost:8080/swagger-ui.html` con el backend arrancado, y en JSON en `/v3/api-docs`. Para probar las rutas,
+pega en *Authorize* un access token obtenido como en la sección 10 de [KEYCLOAK.md](KEYCLOAK.md). Este documento
+recoge lo que el esquema no explica (decisión 12).
+
 Las listas devuelven un `Page` de Spring (`content`, `totalElements`, `totalPages`,
 `number`, `size`...) y aceptan `?page=`, `?size=` y `?sort=`. Por defecto, 20
 elementos del más reciente al más antiguo.
