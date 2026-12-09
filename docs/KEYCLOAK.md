@@ -515,27 +515,58 @@ Keycloak separa su interfaz en tipos de tema, que se asignan por realm en
 
 Un tema propio puede heredar de uno existente y sobrescribir solo lo necesario:
 hojas de estilo, imágenes, textos o plantillas FreeMarker (`.ftl`). Se monta en
-`/opt/keycloak/themes/<nombre>`:
+`/opt/keycloak/themes/<nombre>`.
+
+El realm `inbest` usa el tema de login `inbest` (`"loginTheme" : "inbest"` en el
+realm exportado), que adapta las páginas de Keycloak al estilo *Jade ahumado* del
+frontend. Es solo CSS sobre `keycloak.v2`: no sobrescribe ninguna plantilla, así
+que conserva el marcado accesible de Keycloak y sobrevive mejor a las
+actualizaciones.
 
 ```
-keycloak/themes/inbest/
-├── login/
-│   ├── theme.properties
-│   ├── resources/css/inbest.css
-│   └── messages/messages_es.properties
-└── email/
-    └── ...
+keycloak/themes/inbest/login/
+├── theme.properties
+└── resources/
+    ├── css/inbest.css
+    ├── fonts/        Manrope y Newsreader (latin y latin-ext) con su licencia OFL
+    └── img/favicon.svg
 ```
 
 ```properties
 # keycloak/themes/inbest/login/theme.properties
 parent=keycloak.v2
+styles=css/styles.css css/inbest.css
+darkMode=false
+favicons.svg=img/favicon.svg
+favicons.svg.type=image/svg+xml
 ```
 
-`parent` hace que el tema herede todo lo que no sobrescribe. Para añadir una hoja
-de estilos propia, la propiedad `styles` debe listar las hojas del tema padre
-seguidas de la nueva, porque `styles` reemplaza la lista heredada en lugar de
-ampliarla.
+- `parent` hace que el tema herede todo lo que no sobrescribe.
+- `styles` reemplaza la lista heredada en lugar de ampliarla, por eso repite la
+  hoja del padre (`css/styles.css`) antes de la propia.
+- `darkMode=false` desactiva el cambio de PatternFly entre claro y oscuro según el
+  sistema: el diseño es siempre oscuro y `inbest.css` fija `color-scheme: dark`.
+- Las fuentes se sirven desde el propio tema, sin peticiones a terceros. Son los
+  mismos ficheros que los paquetes `@fontsource` del frontend.
+
+`inbest.css` copia los valores de `frontend/src/styles/tokens.css` (Keycloak no
+puede importar el CSS del frontend), así que hay que actualizarlo si cambian los
+tokens. Primero redefine las variables globales de PatternFly v5
+(`--pf-v5-global--*`) con esos valores y después ajusta los componentes: tarjeta
+de vidrio, campos con borde de 3:1 y anillo de foco, botones en píldora con el
+degradado principal, avisos con los colores de estado y el selector de idioma
+encima del título.
+
+Para ver las páginas sin pasar por el frontend basta abrir el endpoint de
+autorización con un `code_challenge` cualquiera:
+
+```
+http://localhost:8081/realms/inbest/protocol/openid-connect/auth?client_id=inbest-frontend&redirect_uri=http%3A%2F%2Flocalhost%3A5173%2F&response_type=code&scope=openid&ui_locales=es&code_challenge=xTnRJH2MxJs8eTnk5tUuAVUo1FBUzjxBXso4_ORu1U8&code_challenge_method=S256
+```
+
+Los temas `account` y `email` siguen siendo los de Keycloak.
+
+La carpeta de temas se monta en el servicio `keycloak`:
 
 ```yaml
 # compose.yaml, servicio keycloak
@@ -544,8 +575,10 @@ volumes:
   - ./keycloak/themes:/opt/keycloak/themes
 ```
 
-En modo `start-dev` la caché de temas está desactivada, así que los cambios se
-ven al recargar la página.
+Añadir el montaje obliga a recrear el contenedor (`docker compose up -d keycloak`);
+el realm ya importado no se vuelve a importar. En modo `start-dev` la caché de
+temas está desactivada, así que los cambios en el tema se ven al recargar la
+página.
 
 Con este montaje, la carpeta de temas también queda visible dentro del directorio
 de importación, porque está dentro de `./keycloak`. Si se añaden temas, conviene
@@ -559,11 +592,19 @@ necesita.
 de cuenta como componentes React y empaquetarlas como un tema de Keycloak. Es la
 opción más cómoda si el frontend usa React y se quiere reutilizar su diseño.
 
+Se descartó para el tema actual: añade un empaquetado propio, una dependencia que
+hay que mantener al día con cada versión de Keycloak y la responsabilidad de la
+accesibilidad de cada página. Un tema CSS basta mientras solo cambie el aspecto.
+
 ### 9.3. Idioma
 
-*Realm settings → Localization*: activar *Internationalization* y añadir
-`es` a los idiomas soportados. Keycloak incluye traducciones al español de todas
-sus páginas.
+*Realm settings → Localization*: *Internationalization* está activado, con `en` y
+`es` como idiomas soportados y `es` por defecto. Keycloak incluye traducciones al
+español de todas sus páginas.
+
+El frontend pide además `ui_locales=es` al redirigir, para que las páginas de
+Keycloak salgan en español aunque el navegador esté en otro idioma. El usuario
+puede cambiarlo con el selector de idioma de la propia página.
 
 ### 9.4. Alternativa desaconsejada
 

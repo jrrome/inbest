@@ -1476,6 +1476,7 @@
     "fromDisplayName" : "",
     "connectionTimeout" : "10000"
   },
+  "loginTheme" : "inbest",
   "eventsEnabled" : false,
   "eventsListeners" : [ "jboss-logging" ],
   "enabledEventTypes" : [ ],
@@ -1643,7 +1644,9 @@
       }
     } ]
   },
-  "internationalizationEnabled" : false,
+  "internationalizationEnabled" : true,
+  "supportedLocales" : [ "en", "es" ],
+  "defaultLocale" : "es",
   "authenticationFlows" : [ {
     "id" : "4b4fe1c6-5b55-472f-b0a3-0f8686753201",
     "alias" : "Account verification options",

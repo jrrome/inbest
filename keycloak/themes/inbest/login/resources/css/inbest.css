@@ -1,0 +1,533 @@
+/*
+ * Tema Jade ahumado para las páginas de login de Keycloak.
+ * Los valores copian frontend/src/styles/tokens.css; si cambian allí, hay que actualizarlos aquí.
+ */
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/manrope-latin-ext-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Manrope Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 200 800;
+  src: url(../fonts/manrope-latin-wght-normal.woff2) format('woff2-variations');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../fonts/newsreader-latin-ext-400-normal.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url(../fonts/newsreader-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  color-scheme: dark;
+
+  --color-bg: #0b2f24;
+  --color-bg-deep: #071d17;
+  --surface-glass: rgb(6 42 34 / 0.55);
+  --surface-raised: rgb(255 255 255 / 0.06);
+  --surface-selected: rgb(255 255 255 / 0.14);
+  --surface-popover: rgb(8 40 31 / 0.94);
+  --glass-blur: 12px;
+  --color-fg: #eef8ef;
+  --color-fg-muted: #a6c9b8;
+  --color-fg-subtle: #8aae9f;
+  --color-accent: #d9f6b2;
+  --color-on-primary: #13372a;
+  --border-subtle: rgb(217 246 224 / 0.14);
+  --border-control: rgb(217 246 224 / 0.45);
+  --border-focus: var(--color-accent);
+  --divider: rgb(238 248 239 / 0.14);
+  --gradient-primary: linear-gradient(90deg, #e6fbb8, #a9eba4);
+  --status-pending: #f3cf6b;
+  --status-submitted: #86d6ea;
+  --status-confirmed: #8feba8;
+  --status-failed: #ff8d83;
+  --status-confirmed-bg: rgb(143 235 168 / 0.16);
+  --status-submitted-bg: rgb(134 214 234 / 0.12);
+  --status-failed-bg: rgb(255 141 131 / 0.14);
+  --status-pending-bg: rgb(243 207 107 / 0.12);
+  --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-brand: 'Newsreader', Georgia, serif;
+  --radius-md: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+  --shadow-glass: 0 1px 1.5px rgb(0 0 0 / 0.21), 0 10px 14px rgb(0 0 0 / 0.35);
+  --shadow-field: 0 1px 1.5px rgb(0 0 0 / 0.21), 0 10px 14px rgb(0 0 0 / 0.17);
+  --shadow-primary: 0 8px 10px rgb(169 235 164 / 0.38);
+  --highlight-inset: inset 0 1px 0 rgb(255 255 255 / 0.1);
+  --highlight-inset-strong: inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --duration-fast: 120ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /* Variables globales de PatternFly v5 apuntando a los tokens */
+  --pf-v5-global--FontFamily--text: var(--font-sans);
+  --pf-v5-global--FontFamily--heading: var(--font-sans);
+  --pf-v5-global--FontWeight--normal: 500;
+  --pf-v5-global--Color--100: var(--color-fg);
+  --pf-v5-global--Color--200: var(--color-fg-muted);
+  --pf-v5-global--Color--light-100: var(--color-fg);
+  --pf-v5-global--Color--dark-100: var(--color-fg);
+  --pf-v5-global--Color--dark-200: var(--color-fg-subtle);
+  --pf-v5-global--BackgroundColor--100: transparent;
+  --pf-v5-global--BackgroundColor--light-100: transparent;
+  --pf-v5-global--BorderColor--100: var(--divider);
+  --pf-v5-global--BorderColor--200: var(--border-control);
+  --pf-v5-global--BorderColor--300: var(--border-control);
+  --pf-v5-global--primary-color--100: var(--color-accent);
+  --pf-v5-global--primary-color--200: var(--color-accent);
+  --pf-v5-global--link--Color: var(--color-accent);
+  --pf-v5-global--link--Color--hover: var(--color-fg);
+  --pf-v5-global--danger-color--100: var(--status-failed);
+  --pf-v5-global--danger-color--200: var(--status-failed);
+  --pf-v5-global--success-color--100: var(--status-confirmed);
+  --pf-v5-global--success-color--200: var(--status-confirmed);
+  --pf-v5-global--warning-color--100: var(--status-pending);
+  --pf-v5-global--warning-color--200: var(--status-pending);
+  --pf-v5-global--info-color--100: var(--status-submitted);
+  --pf-v5-global--info-color--200: var(--status-submitted);
+  --pf-v5-global--icon--Color--light: var(--color-fg-subtle);
+  --pf-v5-global--icon--Color--dark: var(--color-fg);
+  --pf-v5-global--disabled-color--100: var(--color-fg-subtle);
+  --pf-v5-global--disabled-color--200: var(--surface-raised);
+  --pf-v5-global--disabled-color--300: var(--surface-raised);
+}
+
+/* Fondo ahumado: los mismos halos que el body del frontend */
+.login-pf body {
+  min-height: 100dvh;
+  background-color: var(--color-bg-deep);
+  background-image:
+    radial-gradient(60% 55% at 10% 5%, rgb(30 122 85 / 0.45), transparent 70%),
+    radial-gradient(55% 60% at 95% 70%, rgb(95 168 106 / 0.32), transparent 70%),
+    radial-gradient(50% 45% at 15% 90%, rgb(12 74 58 / 0.6), transparent 70%),
+    linear-gradient(180deg, var(--color-bg) 0%, var(--color-bg-deep) 100%);
+  background-attachment: fixed;
+  background-size: cover;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-on-primary);
+}
+
+.pf-v5-c-login__container {
+  grid-template-columns: minmax(0, 28rem);
+  padding-inline: 1rem;
+}
+
+/* Cabecera: el nombre del realm como wordmark */
+#kc-header-wrapper {
+  font-family: var(--font-brand);
+  font-size: 2.5rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1;
+  color: var(--color-fg) !important;
+}
+
+/* Tarjeta de vidrio */
+.pf-v5-c-login__main {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: var(--surface-glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-glass), var(--highlight-inset);
+}
+
+.pf-v5-c-login__main-header {
+  border-top: 0;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  color: var(--color-fg);
+  text-wrap: balance;
+}
+
+/* Etiquetas y textos de ayuda */
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--color-fg-muted);
+}
+
+.pf-v5-c-form__label-required,
+.pf-v5-c-check__label-required {
+  color: var(--status-failed);
+}
+
+.pf-v5-c-helper-text__item-text,
+.pf-v5-c-form__helper-text,
+.subtitle {
+  color: var(--color-fg-subtle);
+}
+
+.pf-v5-c-helper-text__item-text.pf-m-error,
+.kc-feedback-text.pf-m-error {
+  font-weight: 600;
+  color: var(--status-failed);
+}
+
+/* Campos: caja de vidrio con borde de 3:1 y anillo de foco como en Field.module.css */
+.pf-v5-c-form-control {
+  --pf-v5-c-form-control--Color: var(--color-fg);
+  --pf-v5-c-form-control--FontSize: 1rem;
+  --pf-v5-c-form-control--BackgroundColor: var(--surface-glass);
+  --pf-v5-c-form-control--inset--base: 1.125rem;
+  --pf-v5-c-form-control--PaddingTop: 0.8125rem;
+  --pf-v5-c-form-control--PaddingBottom: 0.8125rem;
+  --pf-v5-c-form-control--m-readonly--BackgroundColor: var(--surface-raised);
+  --pf-v5-c-form-control--m-placeholder--Color: var(--color-fg-subtle);
+  --pf-v5-c-form-control__select--PaddingLeft: 1.125rem;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-field), var(--highlight-inset);
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out);
+}
+
+/* PatternFly dibuja el borde con ::before y la línea inferior con ::after */
+.pf-v5-c-form-control::before {
+  border: 1px solid var(--border-control);
+  border-radius: inherit;
+}
+
+.pf-v5-c-form-control::after {
+  display: none;
+}
+
+.pf-v5-c-form-control:hover::before {
+  border-color: rgb(217 246 224 / 0.6);
+}
+
+.pf-v5-c-form-control:focus-within::before {
+  border-color: var(--border-focus);
+}
+
+.pf-v5-c-form-control:focus-within {
+  box-shadow:
+    0 0 0 1px var(--border-focus),
+    0 0 0 5px rgb(217 246 178 / 0.18),
+    var(--highlight-inset);
+}
+
+.pf-v5-c-form-control.pf-m-error::before {
+  border-color: var(--status-failed);
+}
+
+.pf-v5-c-form-control.pf-m-error:focus-within {
+  box-shadow:
+    0 0 0 1px var(--status-failed),
+    0 0 0 5px rgb(255 141 131 / 0.18),
+    var(--highlight-inset);
+}
+
+.pf-v5-c-form-control.pf-m-readonly {
+  box-shadow: none;
+}
+
+.pf-v5-c-form-control > :is(input, select, textarea) {
+  outline: none;
+}
+
+.pf-v5-c-form-control > :is(input, textarea)::placeholder {
+  color: var(--color-fg-subtle);
+  opacity: 1;
+}
+
+.pf-v5-c-form-control select option {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+/* Autocompletado del navegador: mantiene el fondo y el texto del tema */
+.pf-v5-c-form-control input:-webkit-autofill {
+  -webkit-text-fill-color: var(--color-fg);
+  -webkit-box-shadow: 0 0 0 100px var(--color-bg) inset;
+  caret-color: var(--color-fg);
+}
+
+/* Campo de contraseña con botón de mostrar: un solo bloque redondeado */
+.pf-v5-c-input-group {
+  gap: 0.5rem;
+}
+
+/* Botones en píldora */
+.pf-v5-c-button {
+  --pf-v5-c-button--BorderRadius: var(--radius-pill);
+  --pf-v5-c-button--after--BorderRadius: var(--radius-pill);
+  --pf-v5-c-button--FontWeight: 600;
+  --pf-v5-c-button--PaddingRight: 1.25rem;
+  --pf-v5-c-button--PaddingLeft: 1.25rem;
+  transition:
+    background-color var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out),
+    box-shadow var(--duration-fast) var(--ease-out),
+    filter var(--duration-fast) var(--ease-out),
+    transform var(--duration-fast) var(--ease-out);
+}
+
+/* Algunos botones son enlaces <a>: flex centra el texto en vertical con min-height */
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary).pf-m-block {
+  display: flex;
+}
+
+.pf-v5-c-button.pf-m-primary {
+  --pf-v5-c-button--m-primary--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--hover--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--focus--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--active--Color: var(--color-on-primary);
+  --pf-v5-c-button--m-primary--BackgroundColor: transparent;
+  --pf-v5-c-button--m-primary--hover--BackgroundColor: transparent;
+  --pf-v5-c-button--m-primary--focus--BackgroundColor: transparent;
+  --pf-v5-c-button--m-primary--active--BackgroundColor: transparent;
+  min-height: 3.125rem;
+  border: 1px solid transparent;
+  background-image: var(--gradient-primary);
+  font-size: 0.9375rem;
+  font-weight: 700;
+  box-shadow: var(--shadow-primary), var(--highlight-inset-strong);
+}
+
+.pf-v5-c-button.pf-m-primary:hover {
+  filter: brightness(1.05) saturate(1.05);
+}
+
+.pf-v5-c-button:is(.pf-m-primary, .pf-m-secondary, .pf-m-tertiary):active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.pf-v5-c-button:is(.pf-m-secondary, .pf-m-tertiary) {
+  --pf-v5-c-button--m-secondary--Color: var(--color-fg);
+  --pf-v5-c-button--m-secondary--hover--Color: var(--color-fg);
+  --pf-v5-c-button--m-secondary--focus--Color: var(--color-fg);
+  --pf-v5-c-button--m-secondary--active--Color: var(--color-fg);
+  --pf-v5-c-button--m-secondary--after--BorderColor: var(--border-subtle);
+  --pf-v5-c-button--m-secondary--hover--after--BorderColor: var(--border-control);
+  --pf-v5-c-button--m-secondary--focus--after--BorderColor: var(--border-control);
+  --pf-v5-c-button--m-secondary--active--after--BorderColor: var(--border-control);
+  --pf-v5-c-button--m-secondary--BackgroundColor: var(--surface-glass);
+  --pf-v5-c-button--m-secondary--hover--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-secondary--focus--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-secondary--active--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-tertiary--Color: var(--color-fg);
+  --pf-v5-c-button--m-tertiary--hover--Color: var(--color-fg);
+  --pf-v5-c-button--m-tertiary--focus--Color: var(--color-fg);
+  --pf-v5-c-button--m-tertiary--active--Color: var(--color-fg);
+  --pf-v5-c-button--m-tertiary--BackgroundColor: var(--surface-glass);
+  --pf-v5-c-button--m-tertiary--hover--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-tertiary--after--BorderColor: var(--border-subtle);
+  --pf-v5-c-button--m-tertiary--hover--after--BorderColor: var(--border-control);
+  min-height: 3.125rem;
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-glass), var(--highlight-inset);
+}
+
+.pf-v5-c-button.pf-m-link {
+  --pf-v5-c-button--m-link--Color: var(--color-accent);
+  --pf-v5-c-button--m-link--hover--Color: var(--color-fg);
+  --pf-v5-c-button--m-link--focus--Color: var(--color-fg);
+  font-weight: 600;
+}
+
+/* Botón de mostrar contraseña y de reiniciar el login */
+.pf-v5-c-button.pf-m-control {
+  --pf-v5-c-button--m-control--Color: var(--color-fg-muted);
+  --pf-v5-c-button--m-control--hover--Color: var(--color-fg);
+  --pf-v5-c-button--m-control--focus--Color: var(--color-fg);
+  --pf-v5-c-button--m-control--active--Color: var(--color-fg);
+  --pf-v5-c-button--m-control--BackgroundColor: var(--surface-glass);
+  --pf-v5-c-button--m-control--hover--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-control--focus--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-control--active--BackgroundColor: var(--surface-selected);
+  --pf-v5-c-button--m-control--after--BorderColor: var(--border-control);
+  --pf-v5-c-button--m-control--hover--after--BorderBottomColor: var(--border-control);
+  --pf-v5-c-button--m-control--focus--after--BorderBottomColor: var(--border-focus);
+  --pf-v5-c-button--m-control--active--after--BorderBottomColor: var(--border-control);
+  min-width: 3.125rem;
+  border-radius: var(--radius-md);
+}
+
+.pf-v5-c-button.pf-m-control::after {
+  border-radius: var(--radius-md);
+}
+
+/* Foco visible: anillo del acento, separado del borde del botón */
+.pf-v5-c-button:focus-visible,
+.pf-v5-c-check__input:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+}
+
+a,
+.pf-v5-c-login a {
+  color: var(--color-accent);
+  font-weight: 600;
+  text-underline-offset: 0.2em;
+}
+
+a:hover {
+  color: var(--color-fg);
+}
+
+/* Casillas */
+.pf-v5-c-check__label {
+  color: var(--color-fg);
+}
+
+.pf-v5-c-check__input {
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: #a9eba4;
+}
+
+/* Avisos: fondo tenue del estado y texto claro */
+.pf-v5-c-alert {
+  --pf-v5-c-alert--BorderTopWidth: 0;
+  --pf-v5-c-alert__title--Color: var(--color-fg);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.pf-v5-c-alert.pf-m-inline.pf-m-danger {
+  --pf-v5-c-alert--m-inline--m-danger--BackgroundColor: var(--status-failed-bg);
+  --pf-v5-c-alert--m-danger__title--Color: var(--color-fg);
+  border-color: rgb(255 141 131 / 0.45);
+}
+
+.pf-v5-c-alert.pf-m-inline.pf-m-success {
+  --pf-v5-c-alert--m-inline--m-success--BackgroundColor: var(--status-confirmed-bg);
+  --pf-v5-c-alert--m-success__title--Color: var(--color-fg);
+  border-color: rgb(143 235 168 / 0.45);
+}
+
+.pf-v5-c-alert.pf-m-inline.pf-m-warning {
+  --pf-v5-c-alert--m-inline--m-warning--BackgroundColor: var(--status-pending-bg);
+  --pf-v5-c-alert--m-warning__title--Color: var(--color-fg);
+  border-color: rgb(243 207 107 / 0.45);
+}
+
+.pf-v5-c-alert.pf-m-inline.pf-m-info {
+  --pf-v5-c-alert--m-inline--m-info--BackgroundColor: var(--status-submitted-bg);
+  --pf-v5-c-alert--m-info__title--Color: var(--color-fg);
+  border-color: rgb(134 214 234 / 0.45);
+}
+
+.pf-v5-c-alert__title {
+  font-weight: 600;
+}
+
+/* Pie de la tarjeta (¿Nuevo usuario? Regístrate) */
+.pf-v5-c-login__main-footer-band {
+  color: var(--color-fg-muted);
+}
+
+/* Selector de idioma encima del título, alineado a la derecha, para que el título use todo el ancho */
+div.pf-v5-c-login__main-header:has(.pf-v5-c-login__main-header-utilities) {
+  grid-template-columns: 100%;
+}
+
+.pf-v5-c-login__main-header .pf-v5-c-login__main-header-utilities {
+  grid-column: auto;
+  grid-row: auto;
+  order: -1;
+  justify-self: end;
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control {
+  width: auto;
+  --pf-v5-c-form-control--PaddingTop: 0.5rem;
+  --pf-v5-c-form-control--PaddingBottom: 0.5rem;
+  --pf-v5-c-form-control--FontSize: 0.875rem;
+  --pf-v5-c-form-control__select--PaddingLeft: 1rem;
+  --pf-v5-c-form-control__select--PaddingRight: 2.5rem;
+  --pf-v5-c-form-control__utilities--PaddingRight: 1rem;
+  border-radius: var(--radius-pill);
+}
+
+.pf-v5-c-login__main-header-utilities .pf-v5-c-form-control__toggle-icon {
+  color: var(--color-fg-muted);
+}
+
+/* Tooltip de reiniciar login */
+.kc-login-tooltip .kc-tooltip-text {
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  background-color: var(--surface-popover);
+  color: var(--color-fg);
+}
+
+.kc-login-tooltip:hover .kc-tooltip-text {
+  opacity: 1;
+}
+
+.kc-login-tooltip .kc-tooltip-text::after {
+  border-color: transparent var(--surface-popover) transparent transparent;
+}
+
+.kc-login-divider::before,
+.kc-login-divider::after {
+  border-color: var(--divider);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* En alto contraste el sistema pinta los colores; el fondo ahumado y el degradado sobran */
+@media (forced-colors: active) {
+  .login-pf body {
+    background-image: none;
+  }
+
+  .pf-v5-c-button.pf-m-primary {
+    background-image: none;
+  }
+}
