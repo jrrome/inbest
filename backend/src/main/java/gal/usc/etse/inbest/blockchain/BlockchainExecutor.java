@@ -60,27 +60,34 @@ public class BlockchainExecutor {
 
     // Envía y espera el recibo fuera del hilo único, para no frenar los envíos que vienen detrás
     public TransactionReceipt sendAndWait(Credentials signer, RawTxSpec spec) {
-        String txHash;
-        try {
-            txHash = send(signer, spec).join();
-        } catch (CompletionException e) {
-            if (e.getCause() instanceof BlockchainException be) {
-                throw be;
-            }
-            throw new BlockchainException("Error sending transaction", e.getCause());
-        }
-
-        TransactionReceipt receipt;
-        try {
-            receipt = receiptProcessor.waitForTransactionReceipt(txHash);
-        } catch (IOException | TransactionException e) {
-            throw new BlockchainException("Error waiting for the receipt of transaction " + txHash, e);
-        }
+        String txHash = join(send(signer, spec));
+        TransactionReceipt receipt = awaitReceipt(txHash);
         if (!receipt.isStatusOK()) {
             throw new BlockchainException("Transaction " + txHash + " reverted with status " + receipt.getStatus(),
                     null);
         }
         return receipt;
+    }
+
+    // Espera el recibo, también si la transacción se revirtió. Falla si no llega a tiempo
+    public TransactionReceipt awaitReceipt(String txHash) {
+        try {
+            return receiptProcessor.waitForTransactionReceipt(txHash);
+        } catch (IOException | TransactionException e) {
+            throw new BlockchainException("Error waiting for the receipt of transaction " + txHash, e);
+        }
+    }
+
+    // Espera el envío y deja pasar las excepciones de la tarea tal cual, sin el CompletionException que las envuelve
+    public static String join(CompletableFuture<String> sent) {
+        try {
+            return sent.join();
+        } catch (CompletionException e) {
+            if (e.getCause() instanceof RuntimeException cause) {
+                throw cause;
+            }
+            throw new BlockchainException("Error sending transaction", e.getCause());
+        }
     }
 
     private String signAndSend(Credentials signer, RawTxSpec spec) {

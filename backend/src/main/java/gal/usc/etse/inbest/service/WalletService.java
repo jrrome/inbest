@@ -11,6 +11,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.web3j.crypto.Credentials;
 import org.web3j.crypto.ECKeyPair;
 import org.web3j.crypto.Keys;
 import org.web3j.utils.Numeric;
@@ -26,16 +27,19 @@ public class WalletService {
     private final WalletRepository repository;
     private final WalletKeyCipher walletKeyCipher;
     private final EventService eventService;
+    private final Credentials adminCredentials;
     private final long chainId;
 
     public WalletService(
             WalletRepository repository,
             WalletKeyCipher walletKeyCipher,
             EventService eventService,
+            Credentials adminCredentials,
             @Value("${inbest.blockchain.chain-id}") long chainId) {
         this.repository = repository;
         this.walletKeyCipher = walletKeyCipher;
         this.eventService = eventService;
+        this.adminCredentials = adminCredentials;
         this.chainId = chainId;
     }
 
@@ -80,5 +84,22 @@ public class WalletService {
         eventService.logWalletCreateEvent(user, saved);
         log.info("Created wallet {} for user {}", saved.getAddress(), user.getId());
         return saved;
+    }
+
+    // Credenciales para firmar con una wallet. La del sistema no guarda clave porque es la cuenta admin
+    public Credentials credentialsFor(Wallet wallet) {
+        if (wallet.getEncryptedPrivateKey() == null) {
+            if (!wallet.getAddress().equalsIgnoreCase(adminCredentials.getAddress())) {
+                throw new IllegalStateException("Wallet " + wallet.getAddress() + " has no private key");
+            }
+            return adminCredentials;
+        }
+        byte[] privateKey = walletKeyCipher.decrypt(wallet.getAddress(), new EncryptedWalletKey(
+                wallet.getEncryptedPrivateKey(), wallet.getEncryptedDek(), wallet.getKekVersion()));
+        try {
+            return Credentials.create(ECKeyPair.create(privateKey));
+        } finally {
+            Arrays.fill(privateKey, (byte) 0);
+        }
     }
 }

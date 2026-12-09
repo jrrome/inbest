@@ -80,6 +80,21 @@ public class Trade {
         this.chainId = chainId;
     }
 
+    // Estados de la liquidación: PENDING -> SUBMITTED -> CONFIRMED o FAILED
+    public void markSubmitted(String txHash) {
+        this.settlementStatus = SettlementStatus.SUBMITTED;
+        this.txHash = txHash;
+    }
+
+    public void markConfirmed() {
+        this.settlementStatus = SettlementStatus.CONFIRMED;
+        this.confirmedAt = OffsetDateTime.now(ZoneOffset.UTC);
+    }
+
+    public void markFailed() {
+        this.settlementStatus = SettlementStatus.FAILED;
+    }
+
     @PrePersist
     private void onCreate() {
         this.executedAt = OffsetDateTime.now(ZoneOffset.UTC);

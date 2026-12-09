@@ -6,7 +6,9 @@ import gal.usc.etse.inbest.repository.EventRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.validation.annotation.Validated;
+import org.web3j.protocol.core.methods.response.TransactionReceipt;
 
+import java.math.BigInteger;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -18,18 +20,14 @@ public class EventService {
 
     public EventService(EventRepository eventRepository) {this.eventRepository = eventRepository;}
 
-    // Es posible preferir tener una función por tipo de evento, y reducir el acoplamiento sacrificando más código en
-    // el service
     public void logBlockchainEvent(EventType eventType, User actorUser, EntityType entityType, Long entityId,
                                     String txHash, Long chainId, Map<String, Object> details) {
         try {
-            log.info("Logging new {} event", eventType);
-            Event event = new Event(eventType, actorUser, entityType, entityId, txHash, chainId, details);
-            eventRepository.save(event);
-            log.info("{} event logged successfully", eventType.toString());
+            eventRepository.save(new Event(eventType, actorUser, entityType, entityId, txHash, chainId, details));
+            log.info("{} event logged", eventType);
         } catch (Exception e) {
-            log.error("Error logging {} event", eventType.toString());
-            throw new EventLogException("Error logging " + eventType.toString() + " event", e);
+            log.error("Error logging {} event", eventType);
+            throw new EventLogException("Error logging " + eventType + " event", e);
         }
     }
 
@@ -52,5 +50,20 @@ public class EventService {
         details.put("kekVersion", wallet.getKekVersion());
         logBlockchainEvent(EventType.WALLET_CREATE, actorUser, EntityType.WALLET, wallet.getId(), null,
                 wallet.getChainId(), details);
+    }
+
+    public void logSettlement(Trade trade, TransactionReceipt receipt) {
+        Map<String, Object> details = new LinkedHashMap<>();
+        details.put("assetId", trade.getBuyOrder().getAsset().getId());
+        details.put("quantity", trade.getQuantity().toString());
+        details.put("gasUsed", receipt.getGasUsed().toString());
+        EventType type = receipt.isStatusOK() ? EventType.SETTLEMENT_CONFIRMED : EventType.SETTLEMENT_FAILED;
+        logBlockchainEvent(type, null, EntityType.TRADE, trade.getId(), trade.getTxHash(), trade.getChainId(),
+                details);
+    }
+
+    public void logTopUp(Long walletId, Long chainId, BigInteger wei, String txHash) {
+        logBlockchainEvent(EventType.TOP_UP_SENT, null, EntityType.WALLET, walletId, txHash, chainId,
+                Map.of("wei", wei.toString()));
     }
 }
