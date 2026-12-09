@@ -46,23 +46,33 @@ La wallet del sistema es la cuenta admin y no guarda clave en la base de datos.
 
 La transferencia del token la firma el vendedor con un `transfer` ERC-20. No hace falta cambiar el contrato.
 
+- El emparejamiento aplica el trade en la base de datos al momento. La liquidación en la blockchain va después, en `SettlementService`.
+- Un proceso periódico (`inbest.settlement.poll-interval-seconds`) liquida los trades de uno en uno y en orden de id, porque un comprador puede revender antes de que su compra llegue a la cadena.
+- Cuando vende la plataforma, firma la cuenta admin. Cuando vende un usuario, se descifra su clave y antes se le recarga ETH si hace falta (ver decisión 7).
+- Estados: `PENDING` → `SUBMITTED` → `CONFIRMED` o `FAILED`. Si algo falla, la ronda se para y el trade se retoma en la siguiente.
+- Si la transferencia se revierte, el trade queda `FAILED` y no se deshace en la base de datos. De momento se revisa a mano.
+
 ## 6. Emisión
 
 El token se mintea entero en el constructor del contrato. Desplegarlo y emitir la supply es una única transacción, así que crear un activo es síncrono.
 
 ## 7. Gas
 
-En la blockchain, el gas lo paga en ETH quien firma la transacción. En euros:
+En la blockchain, el gas lo paga en ETH quien firma la transacción, pero el ETH siempre lo pone la plataforma. El usuario nunca ve el gas: paga una comisión fija en euros por orden (`inbest.fees.transfer`), como en un bróker. Cada orden que acaba en transferencias paga una:
 
-- **Compra a la plataforma:** firma el admin. El comprador paga una comisión fija en euros (`inbest.fees.platform-transfer`):
-  - se reserva al crear la orden, junto con precio × cantidad;
-  - se cobra una vez por orden, en su primer trade contra la plataforma;
-  - si la orden nunca opera con la plataforma, se libera.
-- **Ventas:** firma el vendedor, que paga el gas con el ETH de su wallet.
+- **Compra a la plataforma:** firma el admin y la comisión la paga el comprador.
+  - Se reserva al crear la orden, junto con precio × cantidad.
+  - Se cobra una vez por orden, en su primer trade contra la plataforma.
+  - Si la orden nunca opera con la plataforma, se libera.
+- **Venta de un usuario** (a otro usuario o a la plataforma): firma el vendedor y la comisión la paga él.
+  - Se descuenta de lo que cobra en el primer trade de la orden, así que no hay que reservarla y nunca se queda sin cobrar.
+  - Si ese trade vale menos que la comisión, se cobra solo su importe.
+- En un trade entre usuarios, el comprador no paga comisión.
+- El vendedor firma con su wallet, así que necesita ETH para el gas:
   - Al crear la wallet no se le envía ETH (ver decisión 8).
-  - Si antes de liquidar una venta su saldo es menor que el mínimo, el admin le recarga hasta 0,01 ETH (`inbest.wallet.initial-eth`). El saldo se consulta en la blockchain; no hay columna.
-  - La recarga se cobra en euros a un cambio fijo simulado (`inbest.gas.eth-eur-rate`). Si no tiene saldo suficiente, se cobra lo disponible y la plataforma pone el resto.
-- Las comisiones y las recargas son movimientos `FEE` de la cuenta de efectivo.
+  - Si antes de liquidar una venta su saldo no cubre el límite de gas, el admin le recarga hasta 0,01 ETH (`inbest.wallet.top-up-eth`). La recarga no se cobra. El saldo se consulta en la blockchain; no hay columna.
+- La comisión es un movimiento `FEE` de la cuenta de efectivo del usuario y se abona en la de la plataforma como `FEE_INCOME`, ligado al mismo trade.
+- Con unos 35.000–52.000 de gas por `transfer` y ~1 gwei en Anvil, el gas real de una venta son unos 0,15 € a 3000 €/ETH: la comisión lo cubre.
 - Los `transfer` de los usuarios se firman con un límite de gas ajustado (unos 100.000), no con `DefaultGasProvider`. Así el saldo de ETH que exige el nodo por adelantado es pequeño.
 
 ## 8. Wallet
@@ -80,28 +90,18 @@ La wallet es opcional y cada usuario tiene como mucho una (`uq_wallets_user`).
 - `/api/users/{id}/...` solo para endpoints de admin (`@PreAuthorize("hasRole('ADMIN')")`) o datos públicos.
 - Cada controlador agrupa un recurso, aunque tenga rutas de los dos tipos.
 
-## 10. Diario de operaciones en la blockchain
+## 10. Diario de eventos (`event_log`)
 
-`event_log` sirve de diario de intenciones (WAL), al estilo de un event sourcing ligero, para que el sistema se recupere solo cuando la blockchain y la base de datos quedan inconsistentes.
+`event_log` es auditoría de las operaciones que escriben en la blockchain. La traza técnica va al log de la aplicación.
 
-- `event_log` es auditoría de negocio. La traza técnica va al log de la aplicación.
-- Cada evento hace commit en su propia transacción, así que no lo borra el rollback de la operación principal.
-- Los eventos de una misma operación comparten una columna `operation_id` (UUID, con índice). El estado de una operación es su último evento.
-- La transacción se firma en local y su hash se calcula antes de enviarla. El evento `*_REQUESTED`, con el `txHash` y la transacción firmada, hace commit antes del envío. Si la base de datos falla ahí, no se toca la blockchain.
-- Ejemplo de despliegue: `DEPLOY_REQUESTED` → `DEPLOY_CONFIRMED` (dirección del contrato) → `TOKEN_PERSISTED`, que va en la misma transacción que el token. El final con error es `DEPLOY_FAILED`.
+- Eventos: `TOKEN_DEPLOY`, `WALLET_CREATE`, `SETTLEMENT_CONFIRMED`, `SETTLEMENT_FAILED` y `TOP_UP_SENT`.
+- Órdenes, trades, ingresos y comisiones no se registran: ya tienen su historia en sus tablas.
 - El nonce lo gestiona la aplicación, con un único hilo que escribe en la blockchain.
-- Un proceso periódico busca las operaciones sin evento final y consulta su recibo:
-  - con éxito: completa lo que falta en la base de datos;
-  - revertida: registra el fallo;
-  - sin recibo: vuelve a enviar la misma transacción firmada.
-
-  Nunca firma de nuevo, así que no puede duplicar un despliegue ni una transferencia.
-- Sirve para todas las operaciones en la blockchain: despliegues, recargas de ETH y liquidaciones.
-- Se hace en dos fases: primero los eventos y el hash calculado antes de enviar (con el ejecutor único); después el proceso de recuperación.
+- Si un despliegue se queda a medias (el token está en la cadena pero no en la base de datos), de momento se arregla a mano.
 
 ## 11. Frontend
 
-El frontend es una SPA hecha con Vite, en `frontend/`.
+El frontend es una SPA hecha con Vite, sin ningún framework encima, en `frontend/`.
 
 - Se sirve en `http://localhost:5173`, que es la URL registrada en el client `inbest-frontend` de Keycloak.
 - El login usa Authorization Code con PKCE contra `inbest-frontend`. El backend solo valida el access token que llega en `Authorization: Bearer`.

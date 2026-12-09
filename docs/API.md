@@ -69,8 +69,9 @@ Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distingui
 - `price` va en euros por token entero, con 8 decimales como máximo.
 - La orden se empareja al crearla. La respuesta (201) trae su estado después de los trades: `PENDING`,
   `PARTIALLY_FILLED` o `FILLED`.
-- Una compra reserva precio × cantidad más la comisión de compra a la plataforma (`inbest.fees.platform-transfer`).
-  Lo que no se usa se libera cuando termina la orden.
+- Una compra reserva precio × cantidad más la comisión (`inbest.fees.transfer`), que solo se cobra si opera con la
+  plataforma. Lo que no se usa se libera cuando termina la orden.
+- Una venta paga la misma comisión, descontada de lo que cobra en su primer trade.
 
 Errores (409, con `code` en el cuerpo):
 
