@@ -113,6 +113,7 @@ El frontend es una SPA hecha con React y Vite, sin meta-framework (Next, Remix..
 - Los tokens se guardan en `sessionStorage`: la sesión sobrevive a una recarga pero no a cerrar la pestaña. `localStorage` la compartiría entre pestañas y la mantendría tras cerrar el navegador, algo que no queremos en una app financiera.
 - El access token se renueva bajo demanda, antes de cada petición, para que la caducidad por inactividad de Keycloak (30 min) cierre la sesión.
 - En desarrollo, Vite hace de proxy de `/api` hacia el backend, que no tiene CORS configurado.
+- La navegación usa React Router en modo declarativo (`BrowserRouter` y `<Routes>` en `src/app/App.jsx`), sin loaders: cada pantalla pide sus datos. Las rutas siguen el Figma: Explorar (`/mercado`), Mi cartera (`/cartera`) y Actividad (`/actividad`).
 - La ilustración de la pantalla de bienvenida es el shader del Figma, con `@figma/expressive-components` (WebGPU). Sin WebGPU se ve el color base del panel.
 
 ## 12. Documentación de la API

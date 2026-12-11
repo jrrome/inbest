@@ -1,0 +1,146 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-6) clamp(var(--space-6), 6vw, var(--space-22));
+}
+
+.home {
+  display: inline-flex;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+}
+
+/* En estrecho la navegación ocupa su propia fila, debajo de la marca y la cuenta */
+.nav {
+  order: 1;
+  width: 100%;
+}
+
+/* Mismo aspecto que SegmentedControl: grupo en pastilla y la sección actual resaltada */
+.sections {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  list-style: none;
+}
+
+.sections > li {
+  flex: 1;
+}
+
+.section {
+  composes: interactive from '../styles/surfaces.module.css';
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.625rem;
+  padding: 0 var(--space-3);
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-fg-muted);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.section:hover {
+  color: var(--color-fg);
+}
+
+/* NavLink pone aria-current="page" en la sección de la ruta actual */
+.section[aria-current='page'] {
+  border-color: var(--border-control);
+  background: var(--surface-selected);
+  color: var(--color-fg);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-segment);
+}
+
+/* Los iconos solo caben cuando hay sitio */
+.section svg {
+  display: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  flex-shrink: 0;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.identity {
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+.name {
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.email {
+  overflow: hidden;
+  font-size: var(--text-xs);
+  color: var(--color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.account > :last-child {
+  margin-left: var(--space-2);
+}
+
+.main {
+  padding: var(--space-8) clamp(var(--space-6), 6vw, var(--space-22));
+}
+
+.main:focus {
+  outline: none;
+}
+
+@media (min-width: 30rem) {
+  .section svg {
+    display: block;
+  }
+}
+
+@media (min-width: 40rem) {
+  .identity {
+    display: flex;
+  }
+}
+
+@media (min-width: 64rem) {
+  .nav {
+    order: 0;
+    width: auto;
+  }
+
+  .sections > li {
+    flex: none;
+  }
+
+  .section {
+    padding: 0 0.875rem;
+  }
+}
+
+@media (forced-colors: active) {
+  .section[aria-current='page'] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

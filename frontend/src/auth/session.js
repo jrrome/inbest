@@ -88,12 +88,15 @@ export function startSession() {
 
 const redirectUri = () => `${window.location.origin}/`
 
+/* Tras entrar o registrarse se vuelve a la ruta desde la que se pidió, para que un enlace a /actividad lleve allí */
+const returnUri = () => `${window.location.origin}${window.location.pathname}`
+
 export function login() {
-  return keycloak.login({ locale: 'es', redirectUri: redirectUri() })
+  return keycloak.login({ locale: 'es', redirectUri: returnUri() })
 }
 
 export function register() {
-  return keycloak.register({ locale: 'es', redirectUri: redirectUri() })
+  return keycloak.register({ locale: 'es', redirectUri: returnUri() })
 }
 
 export function logout() {
