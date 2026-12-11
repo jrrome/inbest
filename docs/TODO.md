@@ -4,10 +4,8 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Urgente
 
-- [ ] Inicializar el proyecto Vite en `frontend/` (puerto 5173)
-- [ ] Proxy de Vite `/api` → `http://localhost:8080` (el backend no tiene CORS)
-- [ ] Login con Keycloak (Authorization Code + PKCE, client `inbest-frontend`) y `Authorization: Bearer` en las llamadas
-- [ ] Pantallas: perfil, efectivo (saldo, ingresos, movimientos), wallet, cartera (posiciones), mercado y órdenes
+- [ ] Pantallas: perfil, efectivo (saldo, ingresos, movimientos), wallet, cartera (posiciones) y órdenes, en las rutas `/cartera` y `/actividad`
+- [ ] Crear activos desde el frontend (solo `ADMIN`)
 
 ## Backend: después
 
@@ -16,6 +14,9 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Hecho recientemente
 
+- Navegación entre pantallas con React Router: Explorar (`/mercado`), Mi cartera (`/cartera`) y Actividad (`/actividad`) (Miguel)
+- Pantalla de mercado: activos, gráfico de precios, libro de órdenes, últimos trades y formulario de orden (Miguel)
+- Frontend con React y Vite: proxy de `/api`, login con Keycloak (PKCE), biblioteca de componentes y tema de login en español
 - Liquidación en la blockchain de los trades, en orden, con recarga de ETH y eventos en `event_log`
 - Comisión fija por orden que se abona a la plataforma (`FEE_INCOME`)
 - Endpoints de mercado: libro agrupado por precio, trades de un activo e histórico de precios (Miguel)
