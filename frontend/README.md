@@ -29,9 +29,10 @@ El puerto 5173 es fijo porque es la URL registrada en el client `inbest-frontend
 - `src/app/`: raíz de la aplicación, proveedores globales y pantallas de carga y error de la sesión.
 - `src/auth/`: sesión con Keycloak. `useAuth()` da `status`, `user`, `login`, `register` y `logout`; `getAccessToken()` devuelve un token válido.
 - `src/api/client.js`: `apiFetch`, que añade el token, reintenta una vez tras un 401 y convierte los `ProblemDetail` en `ApiError`.
-- `src/features/`: pantallas (`welcome`, `home`), cada una con sus componentes y recursos.
+- `src/api/useApiData.js`: `useApiData(path, { refreshMs, revision })`, que pide una ruta al montar y la refresca cada `refreshMs` mientras la pestaña está visible, porque el backend no avisa de los cambios.
+- `src/features/`: pantallas (`welcome`, `home`, `market`), cada una con sus componentes y recursos. `market` es la pantalla de mercado: activos, gráfico de precios, libro de órdenes, últimos trades y formulario de orden.
 - `src/components/`: componentes reutilizables, cada uno en su carpeta con su `.module.css` e `index.js`. `src/components/index.js` los exporta todos.
-- `src/lib/`: utilidades sin interfaz.
+- `src/lib/`: utilidades sin interfaz. `units.js` pasa cantidades entre tokens y unidades mínimas con `BigInt`, y `format.js` formatea euros, tokens y fechas en español.
 - `src/dev/`: escaparate de componentes en `http://localhost:5173/componentes`. Solo existe con `pnpm dev`; no llega al build.
 - `src/styles/tokens.css`: paleta, tipografía, espaciado, radios y sombras de la dirección Jade ahumado.
 - `src/styles/base.css`: reset, fondo, foco visible y utilidades globales.

@@ -56,6 +56,12 @@
   --status-failed-bg: rgb(255 141 131 / 0.14);
   --status-neutral-bg: rgb(238 248 239 / 0.08);
 
+  /* Lado de compra y de venta en el libro de órdenes y en el formulario de orden */
+  --color-buy: var(--status-confirmed);
+  --color-sell: var(--status-failed);
+  --color-buy-bg: rgb(143 235 168 / 0.12);
+  --color-sell-bg: rgb(255 141 131 / 0.12);
+
   /* Tipografía */
   --font-sans: 'Manrope Variable', 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-brand: 'Newsreader', Georgia, serif;

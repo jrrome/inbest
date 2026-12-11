@@ -1,0 +1,28 @@
+/* La barra de profundidad crece desde la derecha, con el color del lado; el ancho llega en --depth */
+.level {
+  background: linear-gradient(to left, var(--side-bg) var(--depth), transparent var(--depth));
+}
+
+.ask {
+  --side: var(--color-sell);
+  --side-bg: var(--color-sell-bg);
+}
+
+.bid {
+  --side: var(--color-buy);
+  --side-bg: var(--color-buy-bg);
+}
+
+.price {
+  font-weight: var(--weight-semibold);
+  color: var(--side);
+}
+
+.spread th,
+.spread td {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--divider);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+}

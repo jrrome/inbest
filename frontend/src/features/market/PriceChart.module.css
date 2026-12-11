@@ -1,0 +1,54 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.plot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+}
+
+.svg {
+  width: 100%;
+  height: 13rem;
+  overflow: visible;
+}
+
+.line {
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.stopTop {
+  stop-color: var(--color-accent);
+  stop-opacity: 0.28;
+}
+
+.stopBottom {
+  stop-color: var(--color-accent);
+  stop-opacity: 0;
+}
+
+.yAxis,
+.xAxis {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--text-xs);
+  color: var(--color-fg-subtle);
+}
+
+.yAxis {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+@media (forced-colors: active) {
+  .line {
+    stroke: CanvasText;
+  }
+}

@@ -1,0 +1,107 @@
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-8);
+}
+
+.identity {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  max-width: 32rem;
+}
+
+.symbol {
+  font-size: var(--text-xl);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.name {
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-muted);
+}
+
+.description {
+  font-size: var(--text-md);
+  color: var(--color-fg-subtle);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.stats dt {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--color-fg-subtle);
+}
+
+.stats dd {
+  font-weight: var(--weight-bold);
+}
+
+.reference dd {
+  font-size: var(--text-lg);
+  color: var(--color-accent);
+}
+
+/* Una columna en estrecho; con sitio, el formulario a la derecha del gráfico y el libro junto a los trades */
+.grid {
+  display: grid;
+  grid-template-areas:
+    'chart'
+    'order'
+    'book'
+    'trades';
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.chart {
+  grid-area: chart;
+}
+
+.order {
+  grid-area: order;
+}
+
+.book {
+  grid-area: book;
+}
+
+.trades {
+  grid-area: trades;
+}
+
+@container (min-width: 44rem) {
+  .grid {
+    grid-template-areas:
+      'chart chart'
+      'order book'
+      'order trades';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+@container (min-width: 68rem) {
+  .grid {
+    grid-template-areas:
+      'chart chart order'
+      'book trades order';
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(18rem, 22rem);
+  }
+}

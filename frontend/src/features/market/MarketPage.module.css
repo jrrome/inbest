@@ -1,0 +1,44 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: clamp(var(--text-xl), 4vw, var(--text-2xl));
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.assets {
+  composes: glass from '../../styles/surfaces.module.css';
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-xl);
+}
+
+.assetsTitle {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+@media (min-width: 64rem) {
+  .layout {
+    grid-template-columns: minmax(15rem, 19rem) minmax(0, 1fr);
+  }
+
+  /* La lista acompaña al detalle al bajar */
+  .assets {
+    position: sticky;
+    top: var(--space-6);
+  }
+}

@@ -1,0 +1,66 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  outline: none;
+}
+
+.item {
+  composes: interactive from '../../styles/surfaces.module.css';
+  display: grid;
+  grid-template-areas:
+    'symbol price'
+    'name price';
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  outline: none;
+}
+
+.item[data-hovered] {
+  background: var(--surface-raised);
+}
+
+.item[data-selected] {
+  border-color: var(--border-subtle);
+  background: var(--surface-selected);
+}
+
+.item[data-focus-visible] {
+  box-shadow: var(--focus-ring);
+}
+
+.symbol {
+  grid-area: symbol;
+  font-weight: var(--weight-bold);
+}
+
+.name {
+  grid-area: name;
+  overflow: hidden;
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.price {
+  grid-area: price;
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+}
+
+.empty {
+  padding: var(--space-3) 0;
+  font-size: var(--text-md);
+  color: var(--color-fg-muted);
+}
+
+@media (forced-colors: active) {
+  .item[data-selected] {
+    border-color: Highlight;
+  }
+}
