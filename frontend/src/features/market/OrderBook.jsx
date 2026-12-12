@@ -1,10 +1,9 @@
 import { useApiData } from '../../api/useApiData'
+import { DataState, Panel } from '../../components'
 import { cx } from '../../lib/cx'
 import { formatPrice, formatTokens } from '../../lib/format'
-import DataState from './DataState'
 import styles from './OrderBook.module.css'
 import tableStyles from './MarketTable.module.css'
-import Panel from './Panel'
 
 const DEPTH = 10
 

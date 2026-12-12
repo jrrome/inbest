@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router'
 import { useAuth } from '../auth'
 import MarketPage from '../features/market/MarketPage'
+import PortfolioPage from '../features/portfolio/PortfolioPage'
 import WelcomePage from '../features/welcome/WelcomePage'
 import AppLayout from './AppLayout'
 import MessagePage from './MessagePage'
@@ -11,8 +12,8 @@ import { SessionError, SessionLoading } from './SessionScreen'
 const ComponentsPage = import.meta.env.DEV ? lazy(() => import('../dev/ComponentsPage.jsx')) : null
 
 /*
- * Rutas de la sesión iniciada, todas dentro de AppLayout. Mi cartera y Actividad muestran un aviso
- * hasta que estén hechas: basta con cambiar su element por la pantalla
+ * Rutas de la sesión iniciada, todas dentro de AppLayout. Actividad muestra un aviso hasta que esté hecha:
+ * basta con cambiar su element por la pantalla
  */
 function AuthenticatedRoutes() {
   return (
@@ -20,15 +21,7 @@ function AuthenticatedRoutes() {
       <Route element={<AppLayout />}>
         <Route index element={<Navigate to="/mercado" replace />} />
         <Route path="mercado" element={<MarketPage />} />
-        <Route
-          path="cartera"
-          element={
-            <MessagePage title="Mi cartera">
-              <p>Aquí verás tus posiciones, tu efectivo y tu wallet.</p>
-              <p>Esta pantalla todavía está en construcción.</p>
-            </MessagePage>
-          }
-        />
+        <Route path="cartera" element={<PortfolioPage />} />
         <Route
           path="actividad"
           element={

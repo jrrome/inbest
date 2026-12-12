@@ -13,6 +13,7 @@ const prices = new Intl.NumberFormat(LOCALE, {
 /* format() recibe la cantidad como cadena decimal, así que no pasa por un number */
 const tokens = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 4 })
 const time = new Intl.DateTimeFormat(LOCALE, { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+const date = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' })
 const dateTime = new Intl.DateTimeFormat(LOCALE, {
   day: 'numeric',
   month: 'short',
@@ -30,6 +31,10 @@ export function formatPrice(value) {
 
 export function formatTokens(baseUnits, decimals) {
   return tokens.format(fromBaseUnits(baseUnits, decimals))
+}
+
+export function formatDate(value) {
+  return date.format(new Date(value))
 }
 
 export function formatDateTime(date) {

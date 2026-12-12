@@ -1,5 +1,6 @@
 import { RotateCw } from 'lucide-react'
-import { Button, Spinner } from '../../components'
+import Button from '../Button'
+import Spinner from '../Spinner'
 import styles from './DataState.module.css'
 
 /*

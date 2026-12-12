@@ -3,11 +3,10 @@ import { useState } from 'react'
 import { Form } from 'react-aria-components'
 import { apiFetch } from '../../api/client'
 import { useApiData } from '../../api/useApiData'
-import { Button, SegmentedControl, showToast, TextField } from '../../components'
+import { Button, Panel, SegmentedControl, showToast, TextField } from '../../components'
 import { formatEur, formatPrice, formatTokens } from '../../lib/format'
 import { decimalPlaces, normalizeDecimal, toBaseUnits } from '../../lib/units'
 import styles from './OrderForm.module.css'
-import Panel from './Panel'
 
 const SIDES = [
   { id: 'BUY', label: 'Comprar' },

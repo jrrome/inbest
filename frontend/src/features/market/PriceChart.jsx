@@ -1,9 +1,7 @@
 import { useId, useMemo, useState } from 'react'
 import { useApiData } from '../../api/useApiData'
-import { SegmentedControl } from '../../components'
+import { DataState, Panel, SegmentedControl } from '../../components'
 import { formatDateTime, formatPrice } from '../../lib/format'
-import DataState from './DataState'
-import Panel from './Panel'
 import styles from './PriceChart.module.css'
 
 const INTERVAL_MS = {

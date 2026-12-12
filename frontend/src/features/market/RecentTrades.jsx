@@ -1,8 +1,7 @@
 import { useApiData } from '../../api/useApiData'
+import { DataState, Panel } from '../../components'
 import { formatPrice, formatTokens, formatTradeTime } from '../../lib/format'
-import DataState from './DataState'
 import tableStyles from './MarketTable.module.css'
-import Panel from './Panel'
 
 const SIZE = 15
 

@@ -1,9 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useApiData } from '../../api/useApiData'
-import { SearchField } from '../../components'
+import { DataState, SearchField } from '../../components'
 import AssetDetail from './AssetDetail'
 import AssetList from './AssetList'
-import DataState from './DataState'
 import styles from './MarketPage.module.css'
 
 /* Los activos son pocos: se piden todos de una vez y se buscan aquí, por símbolo o nombre */

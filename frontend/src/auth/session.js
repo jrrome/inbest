@@ -99,6 +99,11 @@ export function register() {
   return keycloak.register({ locale: 'es', redirectUri: returnUri() })
 }
 
+/* Consola de cuenta de Keycloak (contraseña, nombre...), con un enlace de vuelta a la pantalla actual */
+export function accountUrl() {
+  return keycloak.createAccountUrl({ redirectUri: returnUri() })
+}
+
 export function logout() {
   clearStoredTokens()
   return keycloak.logout({ redirectUri: redirectUri() })
