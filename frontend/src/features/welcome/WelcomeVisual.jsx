@@ -1,8 +1,6 @@
 import { ShaderFill } from '@figma/expressive-components'
-import { StatusBadge } from '../../components'
-import coinBtc from './assets/coin-btc.svg'
-import sparkline from './assets/sparkline.svg'
 import { manifest, render, setup } from './atmosphereShader'
+import MarketPreview from './MarketPreview'
 import styles from './WelcomeVisual.module.css'
 
 /* Fuera del componente para que ShaderFill no reinicie WebGPU en cada render */
@@ -22,28 +20,13 @@ const ATMOSPHERE = {
   },
 }
 
-/*
- * Ilustración decorativa: los datos son de ejemplo y no se anuncian.
- * Sin WebGPU, ShaderFill no pinta nada y queda el color base del panel.
- */
+/* Panel con el mercado en directo sobre el fondo del shader. Sin WebGPU queda el color base del panel */
 export default function WelcomeVisual() {
   return (
-    <div className={styles.visual} aria-hidden="true">
+    <div className={styles.visual}>
       <ShaderFill shader={ATMOSPHERE} className={styles.shader} />
       <div className={styles.content}>
-        <div className={styles.card}>
-          <div className={styles.asset}>
-            <img src={coinBtc} alt="" width="28" height="28" />
-            <div className={styles.name}>
-              <span className={styles.assetName}>Bitcoin</span>
-              <span className={styles.symbol}>BTC</span>
-            </div>
-          </div>
-          <span className={styles.price}>58.240,12 €</span>
-          <span className={styles.change}>+2,31 % hoy</span>
-          <img src={sparkline} alt="" width="204" height="44" />
-        </div>
-        <StatusBadge type="settlement" status="CONFIRMED" size="lg" label="Liquidación confirmada" />
+        <MarketPreview />
       </div>
     </div>
   )

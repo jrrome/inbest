@@ -64,9 +64,9 @@
   flex-shrink: 0;
 }
 
-/* La ilustración es decorativa: en pantallas estrechas se omite para no desplazar las acciones */
+/* En estrecho el panel del mercado va debajo de las acciones */
 .visual {
-  display: none;
+  padding: 0 var(--space-4) var(--space-4);
 }
 
 @media (min-width: 60rem) {
@@ -79,7 +79,6 @@
   }
 
   .visual {
-    display: block;
     padding: var(--space-4) var(--space-4) var(--space-4) 0;
   }
 }

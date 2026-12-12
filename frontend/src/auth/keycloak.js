@@ -43,13 +43,17 @@ export function clearStoredTokens() {
   sessionStorage.removeItem(STORAGE_KEY)
 }
 
+export function hasSession() {
+  return Boolean(keycloak.authenticated)
+}
+
 /*
  * Devuelve un access token válido durante al menos MIN_VALIDITY segundos,
  * renovándolo si hace falta. Con force=true lo renueva siempre (tras un 401).
  * Lanza un error si no hay sesión o si la renovación falla.
  */
 export async function getAccessToken({ force = false } = {}) {
-  if (!keycloak.authenticated) {
+  if (!hasSession()) {
     throw new Error('No hay sesión iniciada')
   }
   await keycloak.updateToken(force ? -1 : MIN_VALIDITY)
