@@ -10,7 +10,8 @@ lo envía en cada petición:
 Authorization: Bearer <access_token>
 ```
 
-El usuario local se crea la primera vez que llega un token suyo. Los detalles
+Los `GET` de activos y tokens (datos de mercado) no piden token; el resto, sí. El usuario local se crea la primera vez
+que llega un token suyo. Los detalles
 están en [KEYCLOAK.md](KEYCLOAK.md) y las convenciones de rutas en la decisión 9 de
 [DECISIONS.md](DECISIONS.md).
 
@@ -35,7 +36,7 @@ Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distingui
 | Método | Ruta | Descripción |
 |---|---|---|
 | `GET` | `/api/me` | Perfil del usuario autenticado |
-| `GET` | `/api/users/{id}` | Perfil público de un usuario: solo `username` |
+| `GET` | `/api/users/{id}` | Perfil de un usuario: solo `username` |
 
 ### Efectivo
 

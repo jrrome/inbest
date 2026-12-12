@@ -88,6 +88,7 @@ La wallet es opcional y cada usuario tiene como mucho una (`uq_wallets_user`).
 
 - `/api/me/...` para lo privado del usuario autenticado: el usuario sale del JWT y no se puede pedir lo de otro.
 - `/api/users/{id}/...` solo para endpoints de admin (`@PreAuthorize("hasRole('ADMIN')")`) o datos públicos.
+- Sin token solo se puede leer el mercado: los `GET` de `/api/assets` y `/api/tokens`, que no identifican a ningún usuario. Los perfiles de `/api/users/{id}` piden token, porque con ids consecutivos se podría sacar la lista de usuarios.
 - Cada controlador agrupa un recurso, aunque tenga rutas de los dos tipos.
 
 ## 10. Diario de eventos (`event_log`)

@@ -33,8 +33,9 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
-                        // Todo lo que lleve permitAll se permite
-                        .requestMatchers(HttpMethod.GET, "/api/users/*").permitAll()
+                        // Los datos de mercado no son de ningún usuario y se pueden consultar sin sesión
+                        .requestMatchers(HttpMethod.GET, "/api/assets", "/api/assets/*", "/api/assets/*/book",
+                                "/api/assets/*/trades", "/api/assets/*/prices", "/api/tokens/*").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui.html", "/swagger-ui/**").permitAll()
                         .anyRequest().authenticated()
                 )
