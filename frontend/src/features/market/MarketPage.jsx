@@ -1,8 +1,11 @@
+import { Plus } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { useApiData } from '../../api/useApiData'
-import { DataState, SearchField } from '../../components'
+import { useAuth } from '../../auth'
+import { Button, DataState, SearchField } from '../../components'
 import AssetDetail from './AssetDetail'
 import AssetList from './AssetList'
+import CreateAssetDialog from './CreateAssetDialog'
 import styles from './MarketPage.module.css'
 
 /* Los activos son pocos: se piden todos de una vez y se buscan aquí, por símbolo o nombre */
@@ -14,9 +17,20 @@ function matches(asset, search) {
 }
 
 export default function MarketPage() {
-  const assets = useApiData(ASSETS_PATH, { refreshMs: 15_000 })
+  const { user } = useAuth()
+  const isAdmin = user.roles.includes('ADMIN')
+  const [revision, setRevision] = useState(0)
+  const assets = useApiData(ASSETS_PATH, { refreshMs: 15_000, revision })
   const [selectedId, setSelectedId] = useState(null)
   const [search, setSearch] = useState('')
+  const [isCreating, setIsCreating] = useState(false)
+
+  /* El activo nuevo se vuelve a pedir con la lista y queda seleccionado */
+  const handleCreated = (asset) => {
+    setSearch('')
+    setSelectedId(asset.id)
+    setRevision((n) => n + 1)
+  }
 
   const sorted = useMemo(
     () => [...(assets.data?.content ?? [])].sort((a, b) => a.symbol.localeCompare(b.symbol)),
@@ -28,7 +42,15 @@ export default function MarketPage() {
   return (
     <div className={styles.page}>
       <title>inbest · Mercado</title>
-      <h1 className={styles.title}>Mercado</h1>
+      <div className={styles.header}>
+        <h1 className={styles.title}>Mercado</h1>
+        {isAdmin && (
+          <Button variant="secondary" onPress={() => setIsCreating(true)}>
+            <Plus aria-hidden="true" />
+            Nuevo activo
+          </Button>
+        )}
+      </div>
 
       <div className={styles.layout}>
         <section aria-labelledby="activos" className={styles.assets}>
@@ -41,7 +63,11 @@ export default function MarketPage() {
             loadingLabel="Cargando los activos"
             errorText="No se han podido cargar los activos."
             isEmpty={(page) => page.content.length === 0}
-            emptyText="Todavía no hay activos. Los crea un administrador."
+            emptyText={
+              isAdmin
+                ? 'Todavía no hay activos. Crea el primero con Nuevo activo.'
+                : 'Todavía no hay activos. Los crea un administrador.'
+            }
           >
             {() => <AssetList assets={visible} selectedId={selected?.id} onSelect={setSelectedId} />}
           </DataState>
@@ -49,6 +75,8 @@ export default function MarketPage() {
 
         {selected && <AssetDetail key={selected.id} asset={selected} />}
       </div>
+
+      {isAdmin && <CreateAssetDialog isOpen={isCreating} onOpenChange={setIsCreating} onCreated={handleCreated} />}
     </div>
   )
 }

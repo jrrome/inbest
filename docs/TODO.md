@@ -2,10 +2,6 @@
 
 Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
-## Urgente
-
-- [ ] Crear activos desde el frontend (solo `ADMIN`)
-
 ## Backend: después
 
 - [ ] Recuperar los despliegues que se quedan a medias
@@ -13,6 +9,7 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Hecho recientemente
 
+- Crear activos desde Explorar con Nuevo activo (solo `ADMIN`)
 - Pantalla Actividad (`/actividad`): órdenes con filtro y cancelación, trades con su liquidación y movimientos del efectivo. `/api/me/trades` trae el activo y el lado del usuario
 - Pantalla Mi cartera (`/cartera`): valor total, posiciones, efectivo con ingresos, wallet (y crearla) y cuenta
 - Navegación entre pantallas con React Router: Explorar (`/mercado`), Mi cartera (`/cartera`) y Actividad (`/actividad`) (Miguel)
