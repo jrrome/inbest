@@ -1,6 +1,7 @@
 import { Wallet } from 'lucide-react'
 import { useState } from 'react'
 import { Form } from 'react-aria-components'
+import { Link } from 'react-router'
 import { apiFetch } from '../../api/client'
 import { useApiData } from '../../api/useApiData'
 import { Button, Panel, SegmentedControl, showToast, TextField } from '../../components'
@@ -34,10 +35,62 @@ const priceInput = new Intl.NumberFormat('es-ES', {
   useGrouping: false,
 })
 
-/* Precio que se propone al abrir el formulario o cambiar de lado: el mejor del lado contrario o, si no hay, el de referencia */
+/* Precio que propone el formulario: el mejor del lado contrario o, si no hay, el de referencia */
 function suggestedPrice(asset, side) {
   const price = (side === 'BUY' ? asset.bestAsk : asset.bestBid) ?? asset.price
   return price == null ? '' : priceInput.format(price)
+}
+
+/* Órdenes abiertas del usuario en este activo, para avisar antes de que el backend rechace una por SELF_TRADE */
+function useOwnOpenOrders(assetId, revision) {
+  const pending = useApiData('/api/me/orders?status=PENDING&size=100', { refreshMs: 5_000, revision })
+  const partial = useApiData('/api/me/orders?status=PARTIALLY_FILLED&size=100', { refreshMs: 5_000, revision })
+  return [...(pending.data?.content ?? []), ...(partial.data?.content ?? [])].filter(
+    (order) => order.assetId === assetId,
+  )
+}
+
+/*
+ * Qué pasará con la orden al enviarla. Primero, la misma comprobación que el backend: una compra no puede
+ * llegar al precio de una venta propia abierta, ni una venta al de una compra propia. Si no, una compra se
+ * ejecuta si llega a la mejor venta y una venta si llega a la mejor compra; si no llega, queda en el libro
+ */
+function predictOutcome(asset, side, price, ownOrders) {
+  if (price === null) return null
+  const isBuy = side === 'BUY'
+
+  const ownCrossing = ownOrders
+    .filter((order) => order.side !== side && (isBuy ? order.price <= Number(price) : order.price >= Number(price)))
+    .sort((a, b) => (isBuy ? a.price - b.price : b.price - a.price))[0]
+  if (ownCrossing) {
+    return {
+      blocked: true,
+      text: `Cruzaría con tu orden de ${isBuy ? 'venta' : 'compra'} a ${formatPrice(ownCrossing.price)}, que sigue abierta. ${
+        isBuy ? 'Baja' : 'Sube'
+      } el precio o cancélala en Actividad.`,
+    }
+  }
+
+  const best = isBuy ? asset.bestAsk : asset.bestBid
+  const bestLabel = isBuy ? 'la mejor venta' : 'la mejor compra'
+
+  if (best == null) {
+    return {
+      executes: false,
+      text: `Ahora nadie ${isBuy ? 'vende' : 'compra'}: tu orden quedará en el libro.`,
+    }
+  }
+  const crosses = isBuy ? Number(price) >= best : Number(price) <= best
+  if (crosses) {
+    return { executes: true, text: `Se ejecuta ahora, al menos en parte: ${bestLabel} está a ${formatPrice(best)}.` }
+  }
+  return {
+    executes: false,
+    best,
+    text: `${isBuy ? 'Por debajo' : 'Por encima'} de ${bestLabel} (${formatPrice(best)}): quedará en el libro hasta que alguien ${
+      isBuy ? 'venda' : 'compre'
+    } a tu precio.`,
+  }
 }
 
 function validatePrice(text) {
@@ -82,7 +135,9 @@ function Available({ side, assetId, symbol, decimals, revision }) {
  */
 export default function OrderForm({ asset, decimals, revision, onPlaced, className }) {
   const [side, setSide] = useState('BUY')
-  const [price, setPrice] = useState(() => suggestedPrice(asset, 'BUY'))
+  // null mientras el usuario no escribe su precio: entonces el campo sigue al mercado en cada refresco
+  const [customPrice, setCustomPrice] = useState(null)
+  const price = customPrice ?? suggestedPrice(asset, side)
   const [quantity, setQuantity] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [rejection, setRejection] = useState(null)
@@ -90,7 +145,7 @@ export default function OrderForm({ asset, decimals, revision, onPlaced, classNa
 
   const changeSide = (next) => {
     setSide(next)
-    setPrice(suggestedPrice(asset, next))
+    setCustomPrice(null)
     setRejection(null)
   }
 
@@ -98,6 +153,8 @@ export default function OrderForm({ asset, decimals, revision, onPlaced, classNa
   const normalizedQuantity = normalizeDecimal(quantity)
   const amount =
     normalizedPrice && normalizedQuantity ? Number(normalizedPrice) * Number(normalizedQuantity) : null
+  const ownOrders = useOwnOpenOrders(asset.id, revision)
+  const outcome = predictOutcome(asset, side, validatePrice(price) ? null : normalizedPrice, ownOrders)
 
   const submit = async (event) => {
     event.preventDefault()
@@ -122,6 +179,7 @@ export default function OrderForm({ asset, decimals, revision, onPlaced, classNa
         } a ${formatPrice(order.price)}. ${placed.note}`,
       })
       setQuantity('')
+      setCustomPrice(null)
       onPlaced()
     } catch (error) {
       setRejection({
@@ -159,7 +217,7 @@ export default function OrderForm({ asset, decimals, revision, onPlaced, classNa
           inputMode="decimal"
           autoComplete="off"
           value={price}
-          onChange={setPrice}
+          onChange={setCustomPrice}
           validate={validatePrice}
           endAdornment={<span className={styles.unit}>€</span>}
         />
@@ -182,6 +240,18 @@ export default function OrderForm({ asset, decimals, revision, onPlaced, classNa
           </div>
         </dl>
         <Available side={side} assetId={asset.id} symbol={asset.symbol} decimals={decimals} revision={revision} />
+
+        {outcome && (
+          <div className={outcome.blocked ? styles.blocked : outcome.executes ? styles.executes : styles.rests}>
+            <p>{outcome.text}</p>
+            {outcome.blocked && <Link to="/actividad?vista=ordenes">Ver mis órdenes</Link>}
+            {customPrice !== null && outcome.best != null && (
+              <Button variant="secondary" size="sm" onPress={() => setCustomPrice(null)}>
+                Usar {formatPrice(outcome.best)}
+              </Button>
+            )}
+          </div>
+        )}
 
         {rejection && (
           <div className={styles.rejection} role="alert">
