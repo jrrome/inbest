@@ -31,7 +31,7 @@ public class OpenApiConfig {
     @Bean
     public OpenAPI inbestOpenApi() {
         return new OpenAPI()
-                .info(new Info().title("inbest API").version("v1"))
+                .info(new Info().title("inbest API").version("1.0"))
                 .components(new Components().addSecuritySchemes(BEARER, new SecurityScheme()
                         .type(SecurityScheme.Type.HTTP)
                         .scheme("bearer")

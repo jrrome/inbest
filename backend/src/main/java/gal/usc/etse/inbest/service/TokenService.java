@@ -17,6 +17,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -76,6 +77,8 @@ public class TokenService {
     // para continuar, ahora estabas implementando el logging aquí, queda también una excepción custom,
     // eventual consistency, event log, etc., ver lo de AOP
 
+    // Un token desplegado no cambia, así que no hace falta invalidar la caché
+    @Cacheable(cacheNames = "tokens", key = "#id", unless = "#result == null")
     public Optional<Token> findById(Long id) {
         return tokenRepository.findById(id);
     }
@@ -126,7 +129,6 @@ public class TokenService {
             receipt = blockchainExecutor.sendAndWait(adminCredentials, TokenTransactions.deploy(
                     name, symbol, admin, admin, initialSupplyUnits, deployGasLimit));
         } catch (BlockchainException e) {
-            log.error("Error deploying the token {} ({})", name, symbol);
             throw new BlockchainException("Error deploying the token " + symbol, e);
         }
         String address = receipt.getContractAddress().toLowerCase(Locale.ROOT);
@@ -137,7 +139,6 @@ public class TokenService {
             decimals = SimulatedToken.load(address, web3j, readonlyTxManager, contractGasProvider)
                     .decimals().send().shortValueExact();
         } catch (Exception e) {
-            log.error("Error getting token {} details", symbol);
             throw new BlockchainException("Error getting token " + symbol + " details", e);
         }
         // TODO: evento token creado en la blockchain

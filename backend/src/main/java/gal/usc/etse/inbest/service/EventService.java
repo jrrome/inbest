@@ -26,7 +26,6 @@ public class EventService {
             eventRepository.save(new Event(eventType, actorUser, entityType, entityId, txHash, chainId, details));
             log.info("{} event logged", eventType);
         } catch (Exception e) {
-            log.error("Error logging {} event", eventType);
             throw new EventLogException("Error logging " + eventType + " event", e);
         }
     }

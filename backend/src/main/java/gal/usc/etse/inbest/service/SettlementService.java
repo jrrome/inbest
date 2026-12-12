@@ -8,6 +8,7 @@ import gal.usc.etse.inbest.model.entity.Trade;
 import gal.usc.etse.inbest.model.entity.Wallet;
 import gal.usc.etse.inbest.repository.TradeRepository;
 import lombok.extern.slf4j.Slf4j;
+import org.slf4j.MDC;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Limit;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -70,11 +71,14 @@ public class SettlementService {
         List<Long> tradeIds = tradeRepository.findIdsToSettle(
                 EnumSet.of(SettlementStatus.PENDING, SettlementStatus.SUBMITTED), Limit.of(batchSize));
         for (Long tradeId : tradeIds) {
+            MDC.put("tradeId", tradeId.toString());
             try {
                 settle(load(tradeId));
             } catch (RuntimeException e) {
                 log.warn("Settlement paused at trade {}: {}", tradeId, e.getMessage());
                 return;
+            } finally {
+                MDC.remove("tradeId");
             }
         }
     }
