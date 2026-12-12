@@ -1,40 +1,32 @@
 import { Link } from 'react-router'
-import { useApiData } from '../../api/useApiData'
+import { useAssetCatalog } from '../../api/useAssetCatalog'
 import { DataState, Panel } from '../../components'
 import { formatEur, formatPrice, formatTokens } from '../../lib/format'
-import styles from './PositionsPanel.module.css'
-
-/* Los activos son pocos: se piden todos de una vez para sacar el símbolo, el nombre y el precio de cada posición */
-const ASSETS_PATH = '/api/assets?size=100'
+import table from '../../styles/table.module.css'
 
 const totalQuantity = (position) => BigInt(position.availableQuantity) + BigInt(position.reservedQuantity)
 
-/* Las cantidades necesitan los decimales del token, que solo vienen en /api/tokens/{id} */
-function PositionRow({ position, asset }) {
-  const token = useApiData(asset ? `/api/tokens/${asset.tokenId}` : null)
-  const decimals = token.data?.decimals
+function PositionRow({ position, asset, decimals }) {
   const reserved = BigInt(position.reservedQuantity)
 
   return (
     <tr>
       <th scope="row">
-        <span className={styles.symbol}>{asset?.symbol ?? `Activo ${position.assetId}`}</span>
-        {asset && <span className={styles.name}>{asset.name}</span>}
+        <span className={table.strong}>{asset?.symbol ?? `Activo ${position.assetId}`}</span>
+        {asset && <span className={table.sub}>{asset.name}</span>}
       </th>
       <td>
         {decimals === undefined ? (
           '—'
         ) : (
           <>
-            <span>{formatTokens(totalQuantity(position), decimals)}</span>
-            {reserved > 0n && (
-              <span className={styles.note}>{formatTokens(reserved, decimals)} en órdenes de venta</span>
-            )}
+            {formatTokens(totalQuantity(position), decimals)}
+            {reserved > 0n && <span className={table.sub}>{formatTokens(reserved, decimals)} en órdenes de venta</span>}
           </>
         )}
       </td>
       <td>{asset ? formatPrice(asset.price) : '—'}</td>
-      <td className={styles.value}>{formatEur(position.value)}</td>
+      <td className={table.strong}>{formatEur(position.value)}</td>
     </tr>
   )
 }
@@ -44,8 +36,7 @@ function PositionRow({ position, asset }) {
  * abiertas, y el valor es esa cantidad al precio de referencia
  */
 export default function PositionsPanel({ positions }) {
-  const assets = useApiData(ASSETS_PATH, { refreshMs: 15_000 })
-  const assetsById = new Map((assets.data?.content ?? []).map((asset) => [asset.id, asset]))
+  const catalog = useAssetCatalog({ refreshMs: 15_000 })
 
   return (
     <Panel title="Posiciones" level={2}>
@@ -61,8 +52,8 @@ export default function PositionsPanel({ positions }) {
         }
       >
         {(list) => (
-          <div className={styles.scroll}>
-            <table className={styles.table}>
+          <div className={table.scroll}>
+            <table className={table.table}>
               <thead>
                 <tr>
                   <th scope="col">Activo</th>
@@ -76,7 +67,12 @@ export default function PositionsPanel({ positions }) {
                   .filter((position) => totalQuantity(position) > 0n)
                   .sort((a, b) => Number(b.value) - Number(a.value))
                   .map((position) => (
-                    <PositionRow key={position.id} position={position} asset={assetsById.get(position.assetId)} />
+                    <PositionRow
+                      key={position.id}
+                      position={position}
+                      asset={catalog.byId.get(position.assetId)}
+                      decimals={catalog.decimalsFor(position.assetId)}
+                    />
                   ))}
               </tbody>
             </table>

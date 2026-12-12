@@ -62,7 +62,7 @@ Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distingui
 | `GET` | `/api/me/orders/{id}` | Una orden del usuario |
 | `POST` | `/api/me/orders` | Crear una orden límite y emparejarla (ver abajo) |
 | `DELETE` | `/api/me/orders/{id}` | Cancelar una orden abierta. Devuelve la orden `CANCELLED` |
-| `GET` | `/api/me/trades` | Trades en los que el usuario compra o vende, paginados |
+| `GET` | `/api/me/trades` | Trades en los que el usuario compra o vende, paginados. Cada uno trae `assetId`, `side` (si el usuario compró o vendió) y `orderId` (su orden) |
 
 ### Crear una orden
 

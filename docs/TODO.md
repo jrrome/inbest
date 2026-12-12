@@ -4,7 +4,6 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Urgente
 
-- [ ] Pantalla de Actividad (`/actividad`): órdenes (con cancelación), trades con su liquidación y movimientos del efectivo
 - [ ] Crear activos desde el frontend (solo `ADMIN`)
 
 ## Backend: después
@@ -14,6 +13,7 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Hecho recientemente
 
+- Pantalla Actividad (`/actividad`): órdenes con filtro y cancelación, trades con su liquidación y movimientos del efectivo. `/api/me/trades` trae el activo y el lado del usuario
 - Pantalla Mi cartera (`/cartera`): valor total, posiciones, efectivo con ingresos, wallet (y crearla) y cuenta
 - Navegación entre pantallas con React Router: Explorar (`/mercado`), Mi cartera (`/cartera`) y Actividad (`/actividad`) (Miguel)
 - Pantalla de mercado: activos, gráfico de precios, libro de órdenes, últimos trades y formulario de orden (Miguel)

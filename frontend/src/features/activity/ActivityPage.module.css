@@ -1,0 +1,76 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+.title {
+  font-size: clamp(var(--text-xl), 4vw, var(--text-2xl));
+  font-weight: var(--weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.tabs {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Mismo aspecto que SegmentedControl, con la semántica de pestañas */
+.tabList {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  max-width: 100%;
+  padding: 5px;
+  overflow-x: auto;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+}
+
+.tab {
+  composes: interactive from '../../styles/surfaces.module.css';
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.625rem;
+  padding: 0 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  color: var(--color-fg-muted);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+  outline: none;
+}
+
+.tab[data-hovered] {
+  color: var(--color-fg);
+}
+
+.tab[data-selected] {
+  border-color: var(--border-control);
+  background: var(--surface-selected);
+  color: var(--color-fg);
+  font-weight: var(--weight-bold);
+  box-shadow: var(--shadow-segment);
+}
+
+.tab[data-focus-visible] {
+  box-shadow: var(--focus-ring);
+}
+
+.panel {
+  outline: none;
+}
+
+.panel[data-focus-visible] {
+  border-radius: var(--radius-xl);
+  box-shadow: var(--focus-ring);
+}
+
+@media (forced-colors: active) {
+  .tab[data-selected] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+}

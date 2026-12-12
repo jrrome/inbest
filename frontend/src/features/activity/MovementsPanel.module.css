@@ -1,0 +1,13 @@
+.balance {
+  font-size: var(--text-sm);
+  color: var(--color-fg-muted);
+}
+
+.in,
+.out {
+  font-weight: var(--weight-bold);
+}
+
+.in {
+  color: var(--color-buy);
+}
