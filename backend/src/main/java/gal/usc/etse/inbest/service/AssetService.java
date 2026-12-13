@@ -2,10 +2,12 @@ package gal.usc.etse.inbest.service;
 
 import gal.usc.etse.inbest.blockchain.DeployedToken;
 import gal.usc.etse.inbest.exception.BlockchainPersistenceInconsistencyException;
+import gal.usc.etse.inbest.exception.InvalidPatchException;
 import gal.usc.etse.inbest.exception.ResourceNotFoundException;
 import gal.usc.etse.inbest.exception.TokenSymbolAlreadyExistsException;
 import gal.usc.etse.inbest.model.dto.CreateAssetRequest;
 import gal.usc.etse.inbest.model.dto.OrderBook;
+import gal.usc.etse.inbest.model.dto.PatchOperation;
 import gal.usc.etse.inbest.model.dto.PriceCandle;
 import gal.usc.etse.inbest.model.dto.PriceInterval;
 import gal.usc.etse.inbest.model.entity.Asset;
@@ -23,6 +25,8 @@ import gal.usc.etse.inbest.repository.PositionRepository;
 import gal.usc.etse.inbest.repository.PriceLevel;
 import gal.usc.etse.inbest.repository.TradeRepository;
 import gal.usc.etse.inbest.repository.WalletRepository;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
@@ -42,6 +46,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -59,11 +65,12 @@ public class AssetService {
     private final TokenService tokenService;
     private final MatchingEngine matchingEngine;
     private final TransactionTemplate transactionTemplate;
+    private final Validator validator;
 
     public AssetService(AssetRepository repository, OrderRepository orderRepository, TradeRepository tradeRepository,
                         PositionRepository positionRepository, WalletRepository walletRepository,
                         TokenService tokenService, MatchingEngine matchingEngine,
-                        TransactionTemplate transactionTemplate) {
+                        TransactionTemplate transactionTemplate, Validator validator) {
         this.repository = repository;
         this.orderRepository = orderRepository;
         this.tradeRepository = tradeRepository;
@@ -72,6 +79,7 @@ public class AssetService {
         this.tokenService = tokenService;
         this.matchingEngine = matchingEngine;
         this.transactionTemplate = transactionTemplate;
+        this.validator = validator;
     }
 
     public Page<Asset> findAll(Pageable pageable) {
@@ -100,6 +108,50 @@ public class AssetService {
                     "and database", request.name(), request.symbol());
             throw new BlockchainPersistenceInconsistencyException("Error saving the asset " + request.symbol() +
                     " to the database", e);
+        }
+    }
+
+    /*
+     * Corrige los parámetros de mercado del activo con JSON Patch. Solo se admite replace sobre los campos que el
+     * admin puede cambiar; el resto del activo sale del token y no se toca. Después la plataforma recotiza con los
+     * valores nuevos, y sus órdenes pueden cruzar con las que ya estaban en el libro
+     */
+    public Asset patch(Long assetId, List<PatchOperation> operations) {
+        return transactionTemplate.execute(status -> {
+            Asset asset = repository.findWithLockById(assetId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Asset " + assetId + " not found"));
+            operations.forEach(operation -> apply(asset, operation));
+            Set<ConstraintViolation<Asset>> violations = validator.validate(asset);
+            if (!violations.isEmpty()) {
+                throw new InvalidPatchException(violations.stream()
+                        .map(v -> v.getPropertyPath() + " " + v.getMessage())
+                        .collect(Collectors.joining(", ")));
+            }
+            matchingEngine.requote(asset).forEach(matchingEngine::match);
+            log.info("Asset {} patched: price {}, spread {}, price impact {}, max quote size {}", asset.getId(),
+                    asset.getPrice(), asset.getSpread(), asset.getPriceImpact(), asset.getMaxQuoteSize());
+            return asset;
+        });
+    }
+
+    private void apply(Asset asset, PatchOperation operation) {
+        if (!"replace".equals(operation.op())) {
+            throw new InvalidPatchException("Unsupported operation: " + operation.op());
+        }
+        if (operation.value() == null || operation.value().isNull()) {
+            throw new InvalidPatchException("Missing value for " + operation.path());
+        }
+        String value = operation.value().asString();
+        try {
+            switch (operation.path()) {
+                case "/price" -> asset.setPrice(new BigDecimal(value));
+                case "/spread" -> asset.setSpread(new BigDecimal(value));
+                case "/priceImpact" -> asset.setPriceImpact(new BigDecimal(value));
+                case "/maxQuoteSize" -> asset.setMaxQuoteSize(new BigInteger(value));
+                default -> throw new InvalidPatchException("Path not modifiable: " + operation.path());
+            }
+        } catch (NumberFormatException e) {
+            throw new InvalidPatchException("Invalid number for " + operation.path() + ": " + value);
         }
     }
 

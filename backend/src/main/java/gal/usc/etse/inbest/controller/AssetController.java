@@ -4,6 +4,7 @@ import gal.usc.etse.inbest.model.dto.Asset;
 import gal.usc.etse.inbest.model.dto.CreateAssetRequest;
 import gal.usc.etse.inbest.model.dto.MarketTrade;
 import gal.usc.etse.inbest.model.dto.OrderBook;
+import gal.usc.etse.inbest.model.dto.PatchOperation;
 import gal.usc.etse.inbest.model.dto.PriceCandle;
 import gal.usc.etse.inbest.model.dto.PriceInterval;
 import gal.usc.etse.inbest.model.entity.User;
@@ -21,6 +22,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -82,6 +84,13 @@ public class AssetController {
         Asset dto = toDto(assetService.create(user, request));
         var location = ServletUriComponentsBuilder.fromCurrentRequest().path("/{id}").buildAndExpand(dto.id()).toUri();
         return ResponseEntity.created(location).body(dto);
+    }
+
+    @PatchMapping(path = "/{id}", consumes = "application/json-patch+json")
+    @PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<Asset> patchAsset(@PathVariable("id") Long assetId,
+                                            @RequestBody List<@Valid PatchOperation> operations) {
+        return ResponseEntity.ok(toDto(assetService.patch(assetId, operations)));
     }
 
     //Los precios de mercado no están en la entidad, salen del libro de órdenes y de los trades

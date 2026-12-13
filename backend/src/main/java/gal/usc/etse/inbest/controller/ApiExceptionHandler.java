@@ -1,6 +1,7 @@
 package gal.usc.etse.inbest.controller;
 
 import gal.usc.etse.inbest.exception.BlockchainException;
+import gal.usc.etse.inbest.exception.InvalidPatchException;
 import gal.usc.etse.inbest.exception.OrderNotOpenException;
 import gal.usc.etse.inbest.exception.OrderRejectedException;
 import gal.usc.etse.inbest.exception.ResourceNotFoundException;
@@ -49,6 +50,11 @@ public class ApiExceptionHandler {
     @ExceptionHandler(ResourceNotFoundException.class)
     ProblemDetail handleResourceNotFound(ResourceNotFoundException e) {
         return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, e.getMessage());
+    }
+
+    @ExceptionHandler(InvalidPatchException.class)
+    ProblemDetail handleInvalidPatch(InvalidPatchException e) {
+        return ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, e.getMessage());
     }
 
     @ExceptionHandler(PessimisticLockingFailureException.class)
