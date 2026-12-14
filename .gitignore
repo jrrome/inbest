@@ -4,6 +4,7 @@ backend/build/
 blockchain/lib/
 blockchain/cache/
 blockchain/broadcast/
+blockchain/anvil-state.json
 !backend/gradle/wrapper/gradle-wrapper.jar
 !**/src/main/**/build/
 !**/src/test/**/build/
