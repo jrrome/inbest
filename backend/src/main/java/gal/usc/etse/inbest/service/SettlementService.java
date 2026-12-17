@@ -25,8 +25,8 @@ import java.util.function.Consumer;
 
 /*
  * Liquida en la blockchain los trades que el emparejamiento ya aplicó en la base de datos: el vendedor firma un
- * transfer del token al comprador. Van de uno en uno y en orden, porque un comprador puede revender antes de que su
- * compra llegue a la cadena. Si algo falla, la ronda se para y el trade se retoma en la siguiente
+ * transfer del token al comprador. Van de uno en uno y en orden de ejecución. Si algo falla, la ronda se para y el
+ * trade se retoma en la siguiente. Con el recibo, SettlementLedger confirma el trade o, si se revirtió, lo compensa
  */
 @Slf4j
 @Service
@@ -36,6 +36,7 @@ public class SettlementService {
     private final WalletService walletService;
     private final EthTopUpService ethTopUpService;
     private final EventService eventService;
+    private final SettlementLedger settlementLedger;
     private final BlockchainExecutor blockchainExecutor;
     private final TransactionTemplate transactionTemplate;
     private final BigInteger transferGasLimit;
@@ -46,6 +47,7 @@ public class SettlementService {
             WalletService walletService,
             EthTopUpService ethTopUpService,
             EventService eventService,
+            SettlementLedger settlementLedger,
             BlockchainExecutor blockchainExecutor,
             TransactionTemplate transactionTemplate,
             @Value("${inbest.blockchain.transfer-gas-limit}") BigInteger transferGasLimit,
@@ -54,6 +56,7 @@ public class SettlementService {
         this.walletService = walletService;
         this.ethTopUpService = ethTopUpService;
         this.eventService = eventService;
+        this.settlementLedger = settlementLedger;
         this.blockchainExecutor = blockchainExecutor;
         this.transactionTemplate = transactionTemplate;
         this.transferGasLimit = transferGasLimit;
@@ -90,16 +93,16 @@ public class SettlementService {
         boolean ok = receipt.isStatusOK();
         update(job.tradeId(), trade -> {
             if (ok) {
-                trade.markConfirmed();
+                settlementLedger.confirm(trade);
             } else {
-                trade.markFailed();
+                settlementLedger.reverse(trade);
             }
             eventService.logSettlement(trade, receipt);
         });
         if (ok) {
             log.info("Trade {} settled in transaction {}", job.tradeId(), txHash);
         } else {
-            log.error("Settlement of trade {} reverted in transaction {}", job.tradeId(), txHash);
+            log.error("Settlement of trade {} reverted in transaction {}, compensated", job.tradeId(), txHash);
         }
     }
 

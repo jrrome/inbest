@@ -13,4 +13,7 @@ public interface CashAccountRepository extends JpaRepository<CashAccount, Long> 
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<CashAccount> findWithLockByUser_Id(Long userId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<CashAccount> findWithLockById(Long id);
 }

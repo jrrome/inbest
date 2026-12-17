@@ -29,6 +29,10 @@ cadena, porque no caben en un `number` de JavaScript.
 
 Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distinguir el motivo.
 
+Cada cliente (usuario o, sin token, IP) tiene un límite de lecturas y otro de escrituras (decisión 13). Al pasarlo, la
+respuesta es 429 con `Retry-After` en segundos. Todas las respuestas de `/api` llevan `X-RateLimit-Limit` y
+`X-RateLimit-Remaining`.
+
 ## Implementados
 
 ### Usuario
@@ -42,7 +46,7 @@ Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distingui
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/api/me/cash` | Cuenta de efectivo y saldo |
+| `GET` | `/api/me/cash` | Cuenta de efectivo y saldo: `availableCash`, `reservedCash` (órdenes de compra) y `pendingCash` (ventas sin confirmar en la blockchain) |
 | `POST` | `/api/me/cash/deposits` | Ingresar euros. Cuerpo: `{ "amount": 100.00 }`, máximo 100.000 |
 | `GET` | `/api/me/cash/transactions` | Movimientos de la cuenta, paginados |
 
@@ -58,7 +62,7 @@ Los errores son `ProblemDetail`. Los 409 llevan además un `code` para distingui
 
 | Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/api/me/positions` | Posiciones del usuario |
+| `GET` | `/api/me/positions` | Posiciones del usuario: `availableQuantity`, `reservedQuantity` (órdenes de venta) y `pendingQuantity` (compras sin confirmar, que no se pueden vender). `value` las incluye todas |
 | `GET` | `/api/me/orders` | Órdenes del usuario, paginadas. Filtro opcional `?status=` |
 | `GET` | `/api/me/orders/{id}` | Una orden del usuario |
 | `POST` | `/api/me/orders` | Crear una orden límite y emparejarla (ver abajo) |
@@ -105,6 +109,16 @@ es de otro usuario, 404.
 | `POST` | `/api/assets` | Crear un activo (ver abajo). Solo admin |
 | `GET` | `/api/tokens/{id}` | Un token |
 | `POST` | `/api/tokens` | Desplegar un token. Solo admin |
+
+### Reconciliación
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| `GET` | `/api/reconciliation` | Último informe de diferencias entre la base de datos y la blockchain. Solo admin |
+| `POST` | `/api/reconciliation` | Comprobar ahora y devolver el informe. Solo admin |
+
+Cada diferencia trae `type` (`ORPHAN_DEPLOYMENT`, `TOKEN_NOT_ON_CHAIN`, `SUPPLY_MISMATCH`, `BALANCE_MISMATCH` o
+`UNSETTLED_TRADE`), `subject`, `detail` y `since`, la primera comprobación en que apareció.
 
 ### Datos de mercado
 

@@ -63,6 +63,14 @@ public class Position {
     @Column(name = "reserved_quantity", nullable = false, precision = 78, scale = 0)
     private BigInteger reservedQuantity = BigInteger.ZERO;
 
+    // Comprado en trades que aún no se han confirmado en la blockchain: no se puede vender hasta entonces
+    @Setter
+    @NotNull
+    @Min(0)
+    @Digits(integer = 78, fraction = 0)
+    @Column(name = "pending_quantity", nullable = false, precision = 78, scale = 0)
+    private BigInteger pendingQuantity = BigInteger.ZERO;
+
     // Constructors
 
     public Position(Wallet wallet, Asset asset) {

@@ -7,7 +7,8 @@ public record CashAccount(
     Long userId,
     String currency,
     BigDecimal availableCash,
-    BigDecimal reservedCash
+    BigDecimal reservedCash,
+    BigDecimal pendingCash
 ) {
 
     public static CashAccount from(gal.usc.etse.inbest.model.entity.CashAccount cashAccount) {
@@ -16,7 +17,8 @@ public record CashAccount(
             cashAccount.getUser().getId(),
             cashAccount.getCurrency(),
             cashAccount.getAvailableCash(),
-            cashAccount.getReservedCash()
+            cashAccount.getReservedCash(),
+            cashAccount.getPendingCash()
         );
     }
 }

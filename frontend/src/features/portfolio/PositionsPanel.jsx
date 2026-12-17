@@ -4,10 +4,12 @@ import { DataState, Panel } from '../../components'
 import { formatEur, formatPrice, formatTokens } from '../../lib/format'
 import table from '../../styles/table.module.css'
 
-const totalQuantity = (position) => BigInt(position.availableQuantity) + BigInt(position.reservedQuantity)
+const totalQuantity = (position) =>
+  BigInt(position.availableQuantity) + BigInt(position.reservedQuantity) + BigInt(position.pendingQuantity)
 
 function PositionRow({ position, asset, decimals }) {
   const reserved = BigInt(position.reservedQuantity)
+  const pending = BigInt(position.pendingQuantity)
 
   return (
     <tr>
@@ -22,6 +24,7 @@ function PositionRow({ position, asset, decimals }) {
           <>
             {formatTokens(totalQuantity(position), decimals)}
             {reserved > 0n && <span className={table.sub}>{formatTokens(reserved, decimals)} en órdenes de venta</span>}
+            {pending > 0n && <span className={table.sub}>{formatTokens(pending, decimals)} pendientes de liquidar</span>}
           </>
         )}
       </td>
@@ -33,7 +36,7 @@ function PositionRow({ position, asset, decimals }) {
 
 /*
  * Tokens que tiene el usuario, de más a menos valor. La cantidad incluye lo reservado en órdenes de venta
- * abiertas, y el valor es esa cantidad al precio de referencia
+ * abiertas y lo comprado que aún no se ha confirmado en la blockchain, y el valor es esa cantidad al precio de referencia
  */
 export default function PositionsPanel({ positions }) {
   const catalog = useAssetCatalog({ refreshMs: 15_000 })

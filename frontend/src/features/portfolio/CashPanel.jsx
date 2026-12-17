@@ -5,7 +5,10 @@ import { formatEur } from '../../lib/format'
 import DepositDialog from './DepositDialog'
 import details from './Details.module.css'
 
-/* Saldo de la cuenta de efectivo. Lo reservado es lo que bloquean las órdenes de compra abiertas, comisión incluida */
+/*
+ * Saldo de la cuenta de efectivo. Lo reservado es lo que bloquean las órdenes de compra abiertas, comisión incluida,
+ * y lo pendiente es lo cobrado en ventas que todavía no se han confirmado en la blockchain
+ */
 export default function CashPanel({ cash, onDeposited }) {
   const [isDepositing, setIsDepositing] = useState(false)
 
@@ -31,6 +34,12 @@ export default function CashPanel({ cash, onDeposited }) {
               <dt>Reservado en órdenes de compra</dt>
               <dd>{formatEur(account.reservedCash)}</dd>
             </div>
+            {Number(account.pendingCash) > 0 && (
+              <div>
+                <dt>Pendiente de liquidar</dt>
+                <dd>{formatEur(account.pendingCash)}</dd>
+              </div>
+            )}
           </dl>
         )}
       </DataState>

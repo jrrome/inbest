@@ -56,6 +56,10 @@ public class EventService {
         details.put("assetId", trade.getBuyOrder().getAsset().getId());
         details.put("quantity", trade.getQuantity().toString());
         details.put("gasUsed", receipt.getGasUsed().toString());
+        // Un trade fallido se compensa en la misma transacción que registra este evento
+        if (!receipt.isStatusOK()) {
+            details.put("compensated", true);
+        }
         EventType type = receipt.isStatusOK() ? EventType.SETTLEMENT_CONFIRMED : EventType.SETTLEMENT_FAILED;
         logBlockchainEvent(type, null, EntityType.TRADE, trade.getId(), trade.getTxHash(), trade.getChainId(),
                 details);

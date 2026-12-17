@@ -11,7 +11,7 @@ import WalletPanel from './WalletPanel'
 const REFRESH_MS = 15_000
 
 function Summary({ cash, positions }) {
-  const cashTotal = cash ? Number(cash.availableCash) + Number(cash.reservedCash) : null
+  const cashTotal = cash ? Number(cash.availableCash) + Number(cash.reservedCash) + Number(cash.pendingCash) : null
   const tokensTotal = positions ? positions.reduce((sum, position) => sum + Number(position.value), 0) : null
   const total = cashTotal !== null && tokensTotal !== null ? cashTotal + tokensTotal : null
   const show = (value) => (value === null ? '—' : formatEur(value))

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.Optional;
 
 public interface TokenRepository extends JpaRepository<Token, Long> {
@@ -14,6 +15,8 @@ public interface TokenRepository extends JpaRepository<Token, Long> {
     boolean existsByChainIdAndSymbol(Long chainId, String symbol);
 
     Page<Token> findAllByChainId(Long chainId, Pageable pageable);
+
+    List<Token> findByChainId(Long chainId);
 
     Page<Token> findAllByCreatedAtBetween(
             OffsetDateTime createdAtAfter,

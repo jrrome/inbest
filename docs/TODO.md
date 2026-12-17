@@ -4,10 +4,13 @@ Por orden de prioridad. Las decisiones están en [DECISIONS.md](DECISIONS.md)
 
 ## Backend: después
 
-- [ ] Recuperar los despliegues que se quedan a medias
-- [ ] Qué hacer con los trades `FAILED`
+- [ ] Recuperar automáticamente los despliegues que se quedan a medias: ahora la reconciliación los detecta, pero los parámetros del activo se pierden
 
 ## Hecho recientemente
+
+- Trades `FAILED` compensados: lo recibido queda pendiente hasta que se confirma y, si la transferencia se revierte, se devuelve (`REFUND`/`REVERSAL`)
+- Reconciliación periódica entre la blockchain y la base de datos (`/api/reconciliation`) y lectura de los eventos `Transfer` externos
+- Rate limiting por usuario o IP, con 429 y `Retry-After`
 
 - Crear activos desde Explorar con Nuevo activo (solo `ADMIN`)
 - Pantalla Actividad (`/actividad`): órdenes con filtro y cancelación, trades con su liquidación y movimientos del efectivo. `/api/me/trades` trae el activo y el lado del usuario

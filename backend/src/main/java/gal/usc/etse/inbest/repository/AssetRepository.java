@@ -27,4 +27,9 @@ public interface AssetRepository extends JpaRepository<Asset, Long> {
     // Bloquea la fila del activo: todas las operaciones sobre su libro de órdenes se hacen de una en una
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Asset> findWithLockById(Long id);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Asset> findWithLockByToken_Id(Long tokenId);
+
+    Optional<Asset> findByToken_Id(Long tokenId);
 }

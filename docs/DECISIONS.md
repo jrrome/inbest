@@ -47,10 +47,12 @@ La wallet del sistema es la cuenta admin y no guarda clave en la base de datos.
 La transferencia del token la firma el vendedor con un `transfer` ERC-20. No hace falta cambiar el contrato.
 
 - El emparejamiento aplica el trade en la base de datos al momento. La liquidación en la blockchain va después, en `SettlementService`.
-- Un proceso periódico (`inbest.settlement.poll-interval-seconds`) liquida los trades de uno en uno y en orden de id, porque un comprador puede revender antes de que su compra llegue a la cadena.
+- Un proceso periódico (`inbest.settlement.poll-interval-seconds`) liquida los trades de uno en uno y en orden de id.
+- Lo que recibe cada parte queda pendiente hasta que el trade está `CONFIRMED`: los tokens del comprador en `positions.pending_quantity` y los euros del vendedor (y la comisión de la plataforma) en `cash_accounts.pending_cash`. No se pueden vender ni gastar, pero cuentan en el valor de la cartera. Al confirmarse pasan a disponible (`SettlementLedger`).
 - Cuando vende la plataforma, firma la cuenta admin. Cuando vende un usuario, se descifra su clave y antes se le recarga ETH si hace falta (ver decisión 7).
 - Estados: `PENDING` → `SUBMITTED` → `CONFIRMED` o `FAILED`. Si algo falla, la ronda se para y el trade se retoma en la siguiente.
-- Si la transferencia se revierte, el trade queda `FAILED` y no se deshace en la base de datos. De momento se revisa a mano.
+- Si la transferencia se revierte, el trade queda `FAILED` y se compensa en la misma transacción: el comprador pierde los tokens pendientes, el vendedor recupera los suyos como disponibles y cada cuenta deja un único movimiento con el neto, `REFUND` si recupera lo que pagó (importe y comisión) o `REVERSAL` si se le retira lo cobrado. Como lo recibido seguía pendiente, la compensación siempre se puede hacer.
+- Las órdenes no se reabren: el trade revertido sigue contando como ejecutado y el usuario puede volver a operar. El precio de referencia tampoco se corrige.
 
 ## 6. Emisión
 
@@ -98,7 +100,7 @@ La wallet es opcional y cada usuario tiene como mucho una (`uq_wallets_user`).
 - Eventos: `TOKEN_DEPLOY`, `WALLET_CREATE`, `SETTLEMENT_CONFIRMED`, `SETTLEMENT_FAILED` y `TOP_UP_SENT`.
 - Órdenes, trades, ingresos y comisiones no se registran: ya tienen su historia en sus tablas.
 - El nonce lo gestiona la aplicación, con un único hilo que escribe en la blockchain.
-- Si un despliegue se queda a medias (el token está en la cadena pero no en la base de datos), de momento se arregla a mano.
+- Si un despliegue se queda a medias (el token está en la cadena pero no en la base de datos), lo detecta la reconciliación (decisión 14) y se arregla a mano.
 
 ## 11. Frontend
 
@@ -124,3 +126,19 @@ El contrato de la API se genera desde el código con springdoc-openapi: `/v3/api
 - Los esquemas salen de los records de `model/dto`, así que no se desfasan. Los `BigInteger` se documentan como cadena, igual que salen en el JSON.
 - Swagger UI no hace login: se pega en *Authorize* un access token obtenido con el client `inbest-dev` (ver `docs/KEYCLOAK.md`). Un login con Keycloak desde Swagger obligaría a registrar otro origen y otra URL de redirección en el realm.
 - `docs/API.md` se queda con lo que el esquema no cuenta: las convenciones, el significado de los `code` de los 409 y las reglas de negocio de cada endpoint.
+
+## 13. Rate limiting
+
+Cada cliente tiene un cubo de fichas por cada tipo de petición a `/api` (`RateLimitFilter`): uno para lecturas (`GET` y `HEAD`) y otro para escrituras.
+
+- El cliente es el usuario (`sub` del token) y, sin token, la IP. Va detrás de Spring Security, así que el token ya está validado.
+- `capacity` es la ráfaga que se admite de golpe y `per-minute` el ritmo al que se recupera (`inbest.rate-limit.*`). Por defecto, 120 y 600/min para lecturas, y 10 y 30/min para escrituras. La pantalla de mercado hace unas 90 lecturas por minuto.
+- Al pasarse devuelve 429 con `Retry-After` y un `ProblemDetail`. Todas las respuestas llevan `X-RateLimit-Limit` y `X-RateLimit-Remaining`.
+- Los cubos están en memoria. Con varias instancias del backend habría que llevarlos a un almacén compartido, como Redis.
+
+## 14. Blockchain y base de datos
+
+La blockchain es la fuente de verdad. Dos tareas periódicas mantienen la base de datos al día y avisan de lo que no cuadra.
+
+- **Movimientos externos** (`TransferListener`): lee los eventos `Transfer` de nuestros tokens por tramos de bloques, desde el último guardado en `chain_sync_state`, y refleja en `external_transfers` y en las posiciones los que entran o salen de una wallet nuestra desde una dirección de fuera, como un exchange con los depósitos. Las emisiones (desde `0x0`) y los movimientos entre wallets nuestras se ignoran: solo los podemos firmar nosotros. El cursor y los movimientos se guardan en la misma transacción, así que cada evento se aplica una vez. `inbest.chain-sync.confirmations` deja sin leer los últimos bloques por si se reorganizan (0 en Anvil, 12 en `prod`).
+- **Reconciliación** (`ReconciliationService`, cada `inbest.reconciliation.interval-seconds`): busca contratos desplegados por la plataforma que no están en `tokens`, tokens sin contrato en la cadena, emisiones distintas de la inicial, saldos de nuestras wallets distintos de los de la base de datos (con margen para los trades `SUBMITTED`) y trades sin liquidar. No corrige nada. Como la cadena y la base de datos cambian mientras se comparan, solo se avisa en el log de lo que sigue en dos comprobaciones seguidas. El último informe está en `GET /api/reconciliation` (admin) y `POST` lanza una comprobación al momento.

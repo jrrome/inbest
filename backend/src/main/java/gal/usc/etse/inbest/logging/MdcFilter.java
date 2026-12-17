@@ -5,6 +5,7 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.slf4j.MDC;
+import org.springframework.core.annotation.Order;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
@@ -18,9 +19,10 @@ import java.util.regex.Pattern;
 /*
  * Mete en el MDC el id de la petición y el usuario, para poder seguir una operación en los logs. Va después de la
  * cadena de Spring Security, así que el token ya está validado. El id se devuelve en X-Request-Id; si el cliente
- * manda uno válido se reutiliza
+ * manda uno válido se reutiliza. Va antes de RateLimitFilter, para que un 429 también lo lleve
  */
 @Component
+@Order(0)
 public class MdcFilter extends OncePerRequestFilter {
 
     public static final String REQUEST_ID_HEADER = "X-Request-Id";

@@ -186,7 +186,8 @@ public class MatchingEngine {
     /*
      * Ejecuta un trade al precio de la orden que ya estaba en el libro. El importe se redondea hacia abajo, así que
      * la suma de los trades de una compra nunca supera lo que se le reservó. La liquidación en la blockchain se hace
-     * después, fuera de esta transacción. Devuelve si una de las dos órdenes es de la plataforma
+     * después, fuera de esta transacción, así que lo que recibe cada parte queda pendiente hasta que se confirma
+     * (SettlementLedger). Devuelve si una de las dos órdenes es de la plataforma
      */
     private boolean execute(Order taker, Order maker) {
         Order buy = taker.getSide() == OrderSide.BUY ? taker : maker;
@@ -203,12 +204,12 @@ public class MatchingEngine {
         buyerCash.setReservedCash(buyerCash.getReservedCash().subtract(amount));
         record(buyerCash, CashTransactionType.BUY, amount, trade);
         Position buyerPosition = lockPosition(buy.getWallet(), asset);
-        buyerPosition.setAvailableQuantity(buyerPosition.getAvailableQuantity().add(quantity));
+        buyerPosition.setPendingQuantity(buyerPosition.getPendingQuantity().add(quantity));
 
         Position sellerPosition = lockPosition(sell.getWallet(), asset);
         sellerPosition.setReservedQuantity(sellerPosition.getReservedQuantity().subtract(quantity));
         CashAccount sellerCash = lockCash(sell.getUser());
-        sellerCash.setAvailableCash(sellerCash.getAvailableCash().add(amount));
+        sellerCash.setPendingCash(sellerCash.getPendingCash().add(amount));
         record(sellerCash, CashTransactionType.SELL, amount, trade);
 
         boolean platformSells = isPlatform(sell.getUser());
@@ -254,13 +255,13 @@ public class MatchingEngine {
         if (fee.signum() == 0) {
             return;
         }
-        sellerCash.setAvailableCash(sellerCash.getAvailableCash().subtract(fee));
+        sellerCash.setPendingCash(sellerCash.getPendingCash().subtract(fee));
         payFee(sellerCash, platformCash, fee, trade);
     }
 
     private void payFee(CashAccount payer, CashAccount platformCash, BigDecimal fee, Trade trade) {
         record(payer, CashTransactionType.FEE, fee, trade);
-        platformCash.setAvailableCash(platformCash.getAvailableCash().add(fee));
+        platformCash.setPendingCash(platformCash.getPendingCash().add(fee));
         record(platformCash, CashTransactionType.FEE_INCOME, fee, trade);
     }
 

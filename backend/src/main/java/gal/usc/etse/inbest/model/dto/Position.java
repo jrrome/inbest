@@ -10,13 +10,15 @@ public record Position(
     Long assetId,
     BigInteger availableQuantity,
     BigInteger reservedQuantity,
+    BigInteger pendingQuantity,
     BigDecimal value
 ) {
 
     public static Position from(gal.usc.etse.inbest.model.entity.Position position) {
         var asset = position.getAsset();
-        //Valor en euros de todo lo que tiene (disponible + reservado): cantidad / 10^decimales × precio
-        BigInteger total = position.getAvailableQuantity().add(position.getReservedQuantity());
+        //Valor en euros de todo lo que tiene (disponible, reservado y pendiente de liquidar): cantidad / 10^decimales × precio
+        BigInteger total = position.getAvailableQuantity().add(position.getReservedQuantity())
+                .add(position.getPendingQuantity());
         BigDecimal value = new BigDecimal(total)
                 .movePointLeft(asset.getToken().getDecimals())
                 .multiply(asset.getPrice())
@@ -28,6 +30,7 @@ public record Position(
             asset.getId(),
             position.getAvailableQuantity(),
             position.getReservedQuantity(),
+            position.getPendingQuantity(),
             value
         );
     }

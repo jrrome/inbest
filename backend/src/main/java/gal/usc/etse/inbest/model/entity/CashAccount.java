@@ -48,6 +48,14 @@ public class CashAccount {
     @Column(name = "reserved_cash", nullable = false, precision = 20, scale = 8)
     private BigDecimal reservedCash = BigDecimal.ZERO;
 
+    // Cobrado en trades que aún no se han confirmado en la blockchain: no se puede gastar hasta entonces
+    @Setter
+    @NotNull
+    @DecimalMin("0")
+    @Digits(integer = 12, fraction = 8)
+    @Column(name = "pending_cash", nullable = false, precision = 20, scale = 8)
+    private BigDecimal pendingCash = BigDecimal.ZERO;
+
     public CashAccount(User user) {
         this.user = user;
     }

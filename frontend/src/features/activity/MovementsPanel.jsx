@@ -16,6 +16,8 @@ const TYPES = {
   SELL: { label: 'Venta', sign: 1 },
   FEE: { label: 'Comisión', sign: -1 },
   FEE_INCOME: { label: 'Comisión cobrada', sign: 1 },
+  REFUND: { label: 'Devolución por trade fallido', sign: 1 },
+  REVERSAL: { label: 'Anulación por trade fallido', sign: -1 },
 }
 
 const signed = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'EUR', signDisplay: 'always' })
